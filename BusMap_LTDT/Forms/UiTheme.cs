@@ -2,7 +2,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace TestMap.Forms
+namespace BusMap_LTDT.Forms
 {
     internal static class UiTheme
     {
