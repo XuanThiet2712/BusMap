@@ -1,4 +1,4 @@
-﻿namespace WindowsFormsApp1
+﻿namespace BusMap_LTDT
 {
     partial class Form1
     {
