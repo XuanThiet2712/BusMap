@@ -541,6 +541,117 @@ namespace BusMap_LTDT.Mapping
                 g.FillEllipse(win, c.X - 4, c.Y + 2, 2.4f, 2.4f);
                 g.FillEllipse(win, c.X + 1.6f, c.Y + 2, 2.4f, 2.4f);
             }
+        }
+
+        // Nhãn bên cạnh chấm (thử bên phải rồi bên trái); bỏ qua nếu đè lên nhãn khác
+        private void DrawLabel(Graphics g, string text, PointF c, Font font, Color color, float gap, List<RectangleF> used)
+        {
+            SizeF ts = g.MeasureString(text, font, 10000, Fmt);
+            var r = new RectangleF(c.X + gap, c.Y - ts.Height / 2, ts.Width, ts.Height);
+            if (Collides(r, used))
+            {
+                r = new RectangleF(c.X - gap - ts.Width, c.Y - ts.Height / 2, ts.Width, ts.Height);
+                if (Collides(r, used)) return;
+            }
+            used.Add(r);
+
+            // viền trắng quanh chữ cho dễ đọc trên nền đường
+            using (var halo = new SolidBrush(Color.FromArgb(230, 255, 255, 255)))
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dy = -1; dy <= 1; dy++)
+                        if (dx != 0 || dy != 0) g.DrawString(text, font, halo, r.X + dx, r.Y + dy, Fmt);
+            using (var b = new SolidBrush(color))
+                g.DrawString(text, font, b, r.X, r.Y, Fmt);
+        }
+
+        private static bool Collides(RectangleF r, List<RectangleF> used)
+        {
+            RectangleF padded = RectangleF.Inflate(r, 2, 1);
+            foreach (RectangleF u in used)
+                if (u.IntersectsWith(padded)) return true;
+            return false;
+        }
+
+        // Chú giải nhỏ ở góc trên trái
+        private void DrawLegend(Graphics g)
+        {
+            const string t1 = "Tuyến đi";
+            const string t2 = "Trạm xe buýt";
+            float w1 = g.MeasureString(t1, SmallFont, 10000, Fmt).Width;
+            float w2 = g.MeasureString(t2, SmallFont, 10000, Fmt).Width;
+            var rc = new RectangleF(12, 12, 46 + Math.Max(w1, w2) + 12, 52);
+            using (GraphicsPath path = RoundRect(rc, 8f))
+            {
+                using (var bg = new SolidBrush(Color.FromArgb(235, 255, 255, 255)))
+                    g.FillPath(bg, path);
+                using (var edge = new Pen(Color.FromArgb(210, 216, 226), 1f))
+                    g.DrawPath(edge, path);
+            }
+            using (Pen line = RoundPen(RouteColor, 4f))
+                g.DrawLine(line, rc.X + 12, rc.Y + 16, rc.X + 34, rc.Y + 16);
+            using (var dot = new SolidBrush(StopColor))
+                g.FillEllipse(dot, rc.X + 17, rc.Y + 31, 10, 10);
+            using (var ink = new SolidBrush(InkColor))
+            {
+                g.DrawString(t1, SmallFont, ink, rc.X + 42, rc.Y + 9, Fmt);
+                g.DrawString(t2, SmallFont, ink, rc.X + 42, rc.Y + 29, Fmt);
+            }
+        }
+
+        // Ghi nguồn dữ liệu (yêu cầu của giấy phép OpenStreetMap)
+        private void DrawAttribution(Graphics g)
+        {
+            if (string.IsNullOrEmpty(Attribution)) return;
+            SizeF s = g.MeasureString(Attribution, SmallFont, 10000, Fmt);
+            using (var bg = new SolidBrush(Color.FromArgb(200, 255, 255, 255)))
+                g.FillRectangle(bg, 12, Height - s.Height - 12, s.Width + 10, s.Height + 6);
+            g.DrawString(Attribution, SmallFont, Brushes.DimGray, 17, Height - s.Height - 9, Fmt);
+        }
+
+        // =====================================================================
+        //  CHUỘT
+        // =====================================================================
+        // Trạm gần điểm (x, y) trên màn hình nhất trong bán kính cho trước (pixel); -1 nếu không có
+        public int StopAt(int x, int y, double radius)
+        {
+            if (RoadNet == null) return -1;
+            int best = -1;
+            double bestD = radius * radius;
+            for (int i = 0; i < RoadNet.Stops.Count; i++)
+            {
+                BusStop s = RoadNet.Stops[i];
+                GPoint p = FromLatLngToLocal(new PointLatLng(s.Lat, s.Lng));
+                double dx = p.X - x, dy = p.Y - y;
+                double d = dx * dx + dy * dy;
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (RoadNet == null || e.Button != MouseButtons.None) return;
+
+            int best = (ShowStops || ShowPath) ? StopAt(e.X, e.Y, 12) : -1;
+            if (best != hoverStop)
+            {
+                hoverStop = best;
+                Cursor = best >= 0 ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+
+            hoverPoint = e.Location;
+            if (BlockMode || ShowWeights || ShowNodes)
+            {
+                int he = best >= 0 ? -1 : EdgeAt(e.X, e.Y, 9);
+                if (he != hoverEdge || ((ShowWeights || ShowNodes) && he >= 0))
+                {
+                    hoverEdge = he;
+                    if (best < 0 && BlockMode) Cursor = he >= 0 ? Cursors.Cross : Cursors.Default;
+                    Invalidate();
+    }
+    }
     }
     }
 }
