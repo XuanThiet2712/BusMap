@@ -975,7 +975,115 @@ namespace BusMap_LTDT.Mapping
                     List<PointF> pts = EdgePoints(ei);
                     PointF mid = MidOfPolyline(pts);
                     string text = e.Length.ToString("0") + " m" + (e.OneWay ? " ▸" : "");
-    }
+                    SizeF ts = g.MeasureString(text, SmallFont, 10000, Fmt);
+                    var rc = new RectangleF(mid.X - ts.Width / 2 - 4, mid.Y - ts.Height / 2 - 1, ts.Width + 8, ts.Height + 2);
+                    if (Collides(rc, used)) continue;
+                    used.Add(rc);
+                    using (GraphicsPath cp = RoundRect(rc, 4f))
+                    {
+                        g.FillPath(wbg, cp);
+                        g.DrawPath(edgePen, cp);
+                    }
+                    g.DrawString(text, SmallFont, navy, rc.X + 4, rc.Y + 1, Fmt);
+                }
+
+                foreach (int n in nodeSeen)
+                {
+                    if (!ShowNodes) break;
+                    LatLng p = RoadNet.Nodes[n];
+                    PointF c = ToScreen(p.Lat, p.Lng);
+                    string id = n.ToString();
+                    SizeF ts = g.MeasureString(id, SmallFont, 10000, Fmt);
+                    float rad = Math.Max(9f, ts.Width / 2 + 3);
+                    g.FillEllipse(navy, c.X - rad, c.Y - rad, 2 * rad, 2 * rad);
+                    using (var wp = new Pen(Color.White, 1.6f)) g.DrawEllipse(wp, c.X - rad, c.Y - rad, 2 * rad, 2 * rad);
+                    g.DrawString(id, SmallFont, Brushes.White, c.X - ts.Width / 2, c.Y - ts.Height / 2 + 0.5f, Fmt);
+                    used.Add(new RectangleF(c.X - rad, c.Y - rad, 2 * rad, 2 * rad));
+                }
+                foreach (int n in nodeSeen)
+                {
+                    if (!ShowNodes) break;
+                    string name;
+                    if (!stopAtNode.TryGetValue(n, out name)) continue;
+                    LatLng p = RoadNet.Nodes[n];
+                    DrawLabel(g, name, ToScreen(p.Lat, p.Lng), StopFont, StopColor, 14f, used);
+                }
+            }
+
+            // Chú thích khi rê chuột lên một đoạn đường: nối đỉnh nào với đỉnh nào, trọng số bao nhiêu
+            if (hoverEdge >= 0 && hoverEdge < RoadNet.Edges.Count)
+            {
+                RoadEdge e = RoadNet.Edges[hoverEdge];
+                string dir = e.OneWay ? "một chiều " + e.From + " → " + e.To : "hai chiều";
+                string tip = "Đỉnh " + e.From + " — Đỉnh " + e.To + "\n" +
+                             "Trọng số: " + e.Length.ToString("0.#") + " m\n" +
+                             ClassName(e.Class) + ", " + dir;
+                SizeF ts = g.MeasureString(tip, SmallFont, 10000, Fmt);
+                var rc = new RectangleF(hoverPoint.X + 16, hoverPoint.Y + 16, ts.Width + 16, ts.Height + 10);
+                if (rc.Right > Width - 4) rc.X = hoverPoint.X - 16 - rc.Width;
+                if (rc.Bottom > Height - 4) rc.Y = hoverPoint.Y - 16 - rc.Height;
+                using (GraphicsPath tp = RoundRect(rc, 6f))
+                using (var tb = new SolidBrush(Color.FromArgb(240, 30, 41, 59)))
+                    g.FillPath(tb, tp);
+                g.DrawString(tip, SmallFont, Brushes.White, rc.X + 8, rc.Y + 5, Fmt);
+            }
+        }
+
+        // Điểm giữa (theo chiều dài) của một đường gấp khúc
+        private static PointF MidOfPolyline(List<PointF> pts)
+        {
+            double total = 0;
+            for (int i = 1; i < pts.Count; i++) total += Dist(pts[i - 1], pts[i]);
+            double half = total / 2, acc = 0;
+            for (int i = 1; i < pts.Count; i++)
+            {
+                double d = Dist(pts[i - 1], pts[i]);
+                if (acc + d >= half && d > 0)
+                {
+                    float t = (float)((half - acc) / d);
+                    return new PointF(pts[i - 1].X + (pts[i].X - pts[i - 1].X) * t, pts[i - 1].Y + (pts[i].Y - pts[i - 1].Y) * t);
+                }
+                acc += d;
+            }
+            return pts[0];
+        }
+
+        private static double Dist(PointF a, PointF b)
+        {
+            double dx = b.X - a.X, dy = b.Y - a.Y;
+            return Math.Sqrt(dx * dx + dy * dy);
+        }
+
+        // ----- Lớp vẽ cho phần mô phỏng thuật toán -----
+        private void DrawSim(Graphics g, RectLatLng view)
+        {
+            if (RoadNet == null) return;
+            Color amber = Color.FromArgb(245, 158, 11), blue = Color.FromArgb(37, 99, 235);
+
+            if (SimOpenNodes != null)
+                foreach (int n in SimOpenNodes)
+                {
+                    if (n < 0 || n >= RoadNet.Nodes.Count) continue;
+                    LatLng p = RoadNet.Nodes[n];
+                    if (!InView(p.Lat, p.Lng, view)) continue;
+                    PointF c = ToScreen(p.Lat, p.Lng);
+                    using (var f = new SolidBrush(amber)) g.FillEllipse(f, c.X - 5, c.Y - 5, 10, 10);
+                    using (var w = new Pen(Color.White, 1.6f)) g.DrawEllipse(w, c.X - 5, c.Y - 5, 10, 10);
+                }
+
+            if (SimStops != null)
+                foreach (int s in SimStops)
+                {
+                    if (s < 0 || s >= RoadNet.Stops.Count) continue;
+                    BusStop st = RoadNet.Stops[s];
+                    if (!InView(st.Lat, st.Lng, view)) continue;
+                    PointF c = ToScreen(st.Lat, st.Lng);
+                    using (var pen = new Pen(amber, 2.6f)) g.DrawEllipse(pen, c.X - 9, c.Y - 9, 18, 18);
+                }
+
+            if (SimHasHLine)
+            {
+                PointF a = ToScreen(SimHFrom.Lat, SimHFrom.Lng), b = ToScreen(SimHTo.Lat, SimHTo.Lng);
     }
     }
     }
