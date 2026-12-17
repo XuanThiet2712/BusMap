@@ -56,6 +56,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Forms\UiTheme.cs" />
+    <Compile Include="Mapping\BlankMapProvider.cs" />
+    <Compile Include="Mapping\MapCanvas.cs" />
+    <Compile Include="Routing\Poi.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
