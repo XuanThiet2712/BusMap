@@ -758,6 +758,115 @@ namespace BusMap_LTDT.Mapping
             float u = size / 22f;            // đơn vị theo kích thước, thiết kế trên ô 22px
             switch (kind)
             {
+                case PoiKind.Hospital:       // chữ thập
+                    g.FillRectangle(Brushes.White, c.X - 1.8f * u, c.Y - 6 * u, 3.6f * u, 12 * u);
+                    g.FillRectangle(Brushes.White, c.X - 6 * u, c.Y - 1.8f * u, 12 * u, 3.6f * u);
+                    break;
+                case PoiKind.School:         // quyển sách
+                    using (var pen = new Pen(Color.White, 1.8f * u))
+                    {
+                        g.DrawRectangle(pen, c.X - 5.5f * u, c.Y - 4.5f * u, 11 * u, 9 * u);
+                        g.DrawLine(pen, c.X, c.Y - 4.5f * u, c.X, c.Y + 4.5f * u);
+                    }
+                    break;
+                case PoiKind.University:     // mũ tốt nghiệp
+                    g.FillPolygon(Brushes.White, new[] {
+                        new PointF(c.X, c.Y - 6 * u), new PointF(c.X + 8 * u, c.Y - 1.5f * u),
+                        new PointF(c.X, c.Y + 3 * u), new PointF(c.X - 8 * u, c.Y - 1.5f * u) });
+                    g.FillRectangle(Brushes.White, c.X - 4 * u, c.Y + 1.5f * u, 8 * u, 4 * u);
+                    break;
+                case PoiKind.Market:         // giỏ hàng
+                    g.FillPolygon(Brushes.White, new[] {
+                        new PointF(c.X - 6.5f * u, c.Y - 2 * u), new PointF(c.X + 6.5f * u, c.Y - 2 * u),
+                        new PointF(c.X + 4.5f * u, c.Y + 5 * u), new PointF(c.X - 4.5f * u, c.Y + 5 * u) });
+                    using (var pen = new Pen(Color.White, 1.6f * u))
+                        g.DrawArc(pen, c.X - 3.5f * u, c.Y - 7 * u, 7 * u, 8 * u, 180, 180);
+                    break;
+                case PoiKind.Park:           // cái cây
+                    g.FillEllipse(Brushes.White, c.X - 5 * u, c.Y - 6.5f * u, 10 * u, 9.5f * u);
+                    g.FillRectangle(Brushes.White, c.X - 1.2f * u, c.Y + 2 * u, 2.4f * u, 4.5f * u);
+                    break;
+                default:                     // ngôi sao
+                    var pts = new PointF[10];
+                    for (int i = 0; i < 10; i++)
+                    {
+                        double a = -Math.PI / 2 + i * Math.PI / 5;
+                        float rad = (i % 2 == 0 ? 7f : 3f) * u;
+                        pts[i] = new PointF(c.X + (float)Math.Cos(a) * rad, c.Y + (float)Math.Sin(a) * rad);
+                    }
+                    g.FillPolygon(Brushes.White, pts);
+                    break;
+            }
+        }
+
+        private void DrawPoiLegend(Graphics g)
+        {
+            Array kinds = Enum.GetValues(typeof(PoiKind));
+            var rc = new RectangleF(12, 72, 132, 12 + kinds.Length * 22);
+            using (GraphicsPath path = RoundRect(rc, 8f))
+            {
+                using (var bg = new SolidBrush(Color.FromArgb(235, 255, 255, 255))) g.FillPath(bg, path);
+                using (var edge = new Pen(Color.FromArgb(210, 216, 226), 1f)) g.DrawPath(edge, path);
+            }
+            float y = rc.Y + 6;
+            foreach (PoiKind k in kinds)
+            {
+                DrawPoiIcon(g, k, new PointF(rc.X + 20, y + 11), 18f);
+                using (var ink = new SolidBrush(InkColor))
+                    g.DrawString(Poi.KindName(k), SmallFont, ink, rc.X + 36, y + 3, Fmt);
+                y += 22;
+            }
+        }
+
+        private void DrawMyLocation(Graphics g, RectLatLng view)
+        {
+            if (!HasMyLocation || !InView(MyLat, MyLng, view)) return;
+            PointF c = ToScreen(MyLat, MyLng);
+            float ring = MyLocationApprox ? 34f : 20f;
+            using (var halo = new SolidBrush(Color.FromArgb(40, 37, 99, 235)))
+                g.FillEllipse(halo, c.X - ring, c.Y - ring, 2 * ring, 2 * ring);
+            using (var white = new SolidBrush(Color.White))
+                g.FillEllipse(white, c.X - 9, c.Y - 9, 18, 18);
+            using (var blue = new SolidBrush(Color.FromArgb(37, 99, 235)))
+                g.FillEllipse(blue, c.X - 6, c.Y - 6, 12, 12);
+            DrawTag(g, "Vị trí của tôi", c, Color.FromArgb(37, 99, 235));
+        }
+
+        private void DrawDriver(Graphics g, RectLatLng view)
+        {
+            if (!HasDriver || !InView(DriverLat, DriverLng, view)) return;
+            PointF c = ToScreen(DriverLat, DriverLng);
+            DrawBus(g, c);
+            DrawTag(g, string.IsNullOrEmpty(DriverText) ? "Xe của bạn" : DriverText, c, Color.FromArgb(180, 83, 9));
+        }
+
+        // ----- Đường bị chặn -----
+        private List<PointF> EdgePoints(int ei)
+        {
+            RoadEdge e = RoadNet.Edges[ei];
+            LatLng a = RoadNet.Nodes[e.From], b = RoadNet.Nodes[e.To];
+            var pts = new List<PointF>();
+            pts.Add(ToScreen(a.Lat, a.Lng));
+            if (e.Geometry != null) foreach (LatLng p in e.Geometry) pts.Add(ToScreen(p.Lat, p.Lng));
+            pts.Add(ToScreen(b.Lat, b.Lng));
+            return pts;
+        }
+
+        private static bool EdgeInView(RoadEdge e, RectLatLng v)
+        {
+            return !(e.MaxLat < v.Bottom || e.MinLat > v.Top || e.MaxLng < v.Left || e.MinLng > v.Right);
+        }
+
+        // Đoạn đường gần điểm (x, y) nhất trong bán kính tol (pixel); -1 nếu không có
+        private int EdgeAt(int x, int y, int tol)
+        {
+            if (RoadNet == null) return -1;
+            RectLatLng view = ViewArea;
+            int best = -1;
+            double bestD = (double)tol * tol;
+            for (int ei = 0; ei < RoadNet.Edges.Count; ei++)
+            {
+                if (!EdgeInView(RoadNet.Edges[ei], view)) continue;
     }
     }
     }
