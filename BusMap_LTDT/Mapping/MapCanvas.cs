@@ -107,6 +107,115 @@ namespace BusMap_LTDT.Mapping
         private static readonly StringFormat CenterFmt = new StringFormat
         {
             Alignment = StringAlignment.Center,
+            LineAlignment = StringAlignment.Center
+        };
+
+        private int hoverStop = -1;
+        private Point downPoint;
+
+        private static Pen RoundPen(Color c, float w)
+        {
+            var p = new Pen(c, w);
+            p.StartCap = LineCap.Round;
+            p.EndCap = LineCap.Round;
+            p.LineJoin = LineJoin.Round;
+            return p;
+        }
+
+        // =====================================================================
+        //  VẼ
+        // =====================================================================
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e); // GMap vẽ nền trơn trước
+
+            if (RoadNet == null || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+
+            Graphics g = e.Graphics;
+            g.ResetTransform();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            RectLatLng view = ViewArea;
+
+            float scale = (float)Math.Max(0.6, Math.Min(2.4, 1 + (Zoom - 15) * 0.3));
+            int minClass = Zoom < 13 ? 2 : (Zoom < 14 ? 1 : 0);   // zoom xa thì bỏ hẻm và đường nhỏ cho nhẹ
+
+            // 1. Đường: viền trước, ruột sau, để các ngã tư nối liền
+            for (int c = minClass; c < 4; c++)
+                using (Pen pen = RoundPen(c >= 2 ? MainCasing : RoadCasing, RoadWidth[c] * scale + 1.8f))
+                    DrawEdges(g, pen, RoadNet.EdgesByClass[c], view);
+            for (int c = minClass; c < 4; c++)
+                using (Pen pen = RoundPen(Color.White, RoadWidth[c] * scale))
+                    DrawEdges(g, pen, RoadNet.EdgesByClass[c], view);
+
+            // 2. Các đoạn đường thuật toán đã xét (chỉ khi người dùng bật)
+            if (ShowSearch && LastResult != null)
+            {
+                using (Pen pen = RoundPen(VisitedColor, 2.4f * scale + 1f))
+                {
+                    int n = Math.Min(VisitedShown, LastResult.VisitedViaEdge.Count);
+                    for (int i = 0; i < n; i++)
+                    {
+                        int ei = LastResult.VisitedViaEdge[i];
+                        if (ei >= 0) DrawEdge(g, pen, ei, view);
+                    }
+                }
+            }
+
+            // 2b. Tuyến xe buýt và hành trình được gợi ý
+            DrawTransit(g, scale, view);
+
+            // 3. Tuyến đi
+            double upto = RouteLength();
+            DrawRoute(g, scale, upto);
+
+            // 4. Trạm xe buýt
+            var routeShown = new HashSet<int>();      // trạm trên tuyến đã được tuyến "chạy tới"
+            var order = new Dictionary<int, int>();   // trạm -> số thứ tự trên tuyến
+            if (ShowPath && Route != null)
+                for (int i = 0; i < RouteStops.Count && i < RouteStopDist.Count; i++)
+                    if (RouteStopDist[i] <= upto + 0.01 && routeShown.Add(RouteStops[i]))
+                        order[RouteStops[i]] = i + 1;
+
+            var used = new List<RectangleF>();        // các ô chữ đã chiếm chỗ, để nhãn không đè nhau
+            var normalLabels = new List<KeyValuePair<string, PointF>>();
+            var routeLabels = new List<KeyValuePair<string, PointF>>();
+
+            float r = Zoom >= 17 ? 5f : (Zoom >= 15 ? 4f : 3f);
+            DrawPois(g, view, used);
+            if (ShowStops)
+            {
+                using (var fill = new SolidBrush(StopColor))
+                using (var border = new Pen(Color.White, 1.6f))
+                    for (int i = 0; i < RoadNet.Stops.Count; i++)
+                    {
+                        if (routeShown.Contains(i)) continue;
+                        BusStop s = RoadNet.Stops[i];
+                        if (!InView(s.Lat, s.Lng, view)) continue;
+                        PointF p = ToScreen(s.Lat, s.Lng);
+                        g.FillEllipse(fill, p.X - r, p.Y - r, 2 * r, 2 * r);
+                        g.DrawEllipse(border, p.X - r, p.Y - r, 2 * r, 2 * r);
+                        if (Zoom >= (ShowAllNames ? 15 : 17)) normalLabels.Add(new KeyValuePair<string, PointF>(s.ToString(), p));
+                    }
+            }
+
+            // Trạm nằm trên tuyến: chấm trắng viền xanh, có số thứ tự khi đủ lớn
+            float rr = Zoom >= 16 ? 9f : 6f;
+            using (var fill = new SolidBrush(Color.White))
+            using (var border = new Pen(RouteColor, 2.6f))
+            using (var txt = new SolidBrush(RouteColor))
+                foreach (int si in routeShown)
+                {
+                    if (si == StartStop || si == EndStop) continue;     // điểm A / B có ghim riêng
+                    BusStop s = RoadNet.Stops[si];
+                    PointF p = ToScreen(s.Lat, s.Lng);
+                    g.FillEllipse(fill, p.X - rr, p.Y - rr, 2 * rr, 2 * rr);
+                    g.DrawEllipse(border, p.X - rr, p.Y - rr, 2 * rr, 2 * rr);
+                    if (Zoom >= 16)
+                        g.DrawString(order[si].ToString(), NumFont, txt, new RectangleF(p.X - rr, p.Y - rr, 2 * rr, 2 * rr), CenterFmt);
+                    routeLabels.Add(new KeyValuePair<string, PointF>(s.Name, p));
+                }
+
     }
     }
 }
