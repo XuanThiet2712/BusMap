@@ -650,7 +650,114 @@ namespace BusMap_LTDT.Mapping
                     hoverEdge = he;
                     if (best < 0 && BlockMode) Cursor = he >= 0 ? Cursors.Cross : Cursors.Default;
                     Invalidate();
-    }
+                }
+            }
+            else if (hoverEdge != -1) { hoverEdge = -1; Invalidate(); }
+
+            Poi hp = (ShowPois && best < 0) ? PoiAt(e.X, e.Y, 13) : null;
+            if (hp != hoverPoi) { hoverPoi = hp; Invalidate(); }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (hoverStop != -1 || hoverEdge != -1) { hoverStop = -1; hoverEdge = -1; Invalidate(); }
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            downPoint = e.Location;
+            base.OnMouseDown(e);
+        }
+
+        // Bấm (không kéo) chuột trái lên trạm thì báo cho Form
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (e.Button != MouseButtons.Left || RoadNet == null) return;
+            int dx = e.X - downPoint.X, dy = e.Y - downPoint.Y;
+            if (dx * dx + dy * dy > 25) return;             // đã kéo bản đồ, không phải bấm
+            int s = StopAt(e.X, e.Y, 12);
+            Poi poi = s < 0 && ShowPois ? PoiAt(e.X, e.Y, 13) : null;
+            int edgeHit = (s < 0 && poi == null && BlockMode) ? EdgeAt(e.X, e.Y, 9) : -1;
+            if (s >= 0) { if (StopClicked != null) StopClicked(s); }
+            else if (poi != null) { if (PoiClicked != null) PoiClicked(poi); }
+            else if (edgeHit >= 0) { if (EdgeClicked != null) EdgeClicked(edgeHit); }
+            else if (MapClicked != null)
+            {
+                PointLatLng p = FromLocalToLatLng(e.X, e.Y);
+                MapClicked(p.Lat, p.Lng);
+            }
+        }
+
+        // =====================================================================
+        //  ĐỊA ĐIỂM (bệnh viện, trường học...), VỊ TRÍ CỦA TÔI, XE TÀI XẾ
+        // =====================================================================
+        public static Color PoiColor(PoiKind k)
+        {
+            switch (k)
+            {
+                case PoiKind.Hospital: return Color.FromArgb(220, 38, 38);
+                case PoiKind.School: return Color.FromArgb(37, 99, 235);
+                case PoiKind.University: return Color.FromArgb(79, 70, 229);
+                case PoiKind.Market: return Color.FromArgb(234, 88, 12);
+                case PoiKind.Park: return Color.FromArgb(22, 163, 74);
+                default: return Color.FromArgb(147, 51, 234);
+            }
+        }
+
+        private Poi PoiAt(int x, int y, int radius)
+        {
+            Poi best = null;
+            double bestD = radius * radius;
+            foreach (Poi p in Pois)
+            {
+                if (PoiFilter != null && !PoiFilter.Contains(p.Kind)) continue;
+                GPoint q = FromLatLngToLocal(new PointLatLng(p.Lat, p.Lng));
+                double dx = q.X - x, dy = q.Y - y, d = dx * dx + dy * dy;
+                if (d < bestD) { bestD = d; best = p; }
+            }
+            return best;
+        }
+
+        private void DrawPois(Graphics g, RectLatLng view, List<RectangleF> used)
+        {
+            if (!ShowPois || Zoom < 14) return;
+            float size = Zoom >= 16 ? 22f : (Zoom >= 15 ? 18f : 14f);
+            foreach (Poi p in Pois)
+            {
+                if (PoiFilter != null && !PoiFilter.Contains(p.Kind)) continue;
+                if (!InView(p.Lat, p.Lng, view)) continue;
+                PointF c = ToScreen(p.Lat, p.Lng);
+                DrawPoiIcon(g, p.Kind, c, size);
+                used.Add(new RectangleF(c.X - size / 2, c.Y - size / 2, size, size));
+            }
+            if (Zoom >= (ShowAllNames ? 15 : 16))
+                foreach (Poi p in Pois)
+                {
+                    if (PoiFilter != null && !PoiFilter.Contains(p.Kind)) continue;
+                    if (!InView(p.Lat, p.Lng, view)) continue;
+                    DrawLabel(g, p.Name, ToScreen(p.Lat, p.Lng), SmallFont, PoiColor(p.Kind), size / 2 + 3f, used);
+                }
+            if (hoverPoi != null && InView(hoverPoi.Lat, hoverPoi.Lng, view))
+                DrawTag(g, Poi.KindName(hoverPoi.Kind) + ": " + hoverPoi.Name, ToScreen(hoverPoi.Lat, hoverPoi.Lng), PoiColor(hoverPoi.Kind));
+        }
+
+        // Biểu tượng: ô tròn màu theo loại, có hình trắng ở giữa
+        public static void DrawPoiIcon(Graphics g, PoiKind kind, PointF c, float size)
+        {
+            float h = size / 2;
+            Color col = PoiColor(kind);
+            using (var shadow = new SolidBrush(Color.FromArgb(50, 0, 0, 0)))
+                g.FillEllipse(shadow, c.X - h, c.Y - h + 2, size, size);
+            using (var fill = new SolidBrush(col))
+                g.FillEllipse(fill, c.X - h, c.Y - h, size, size);
+            using (var border = new Pen(Color.White, 2f))
+                g.DrawEllipse(border, c.X - h, c.Y - h, size, size);
+
+            float u = size / 22f;            // đơn vị theo kích thước, thiết kế trên ô 22px
+            switch (kind)
+            {
     }
     }
     }
