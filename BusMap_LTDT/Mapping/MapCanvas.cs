@@ -216,6 +216,115 @@ namespace BusMap_LTDT.Mapping
                     routeLabels.Add(new KeyValuePair<string, PointF>(s.Name, p));
                 }
 
+            // Trạm đang chọn trong danh sách: vòng sáng
+            if (HighlightStop >= 0 && HighlightStop < RoadNet.Stops.Count)
+            {
+                PointF p = ToScreen(RoadNet.Stops[HighlightStop].Lat, RoadNet.Stops[HighlightStop].Lng);
+                using (var ring = new Pen(Color.FromArgb(245, 158, 11), 3f))
+                    g.DrawEllipse(ring, p.X - 14, p.Y - 14, 28, 28);
+            }
+
+            // Trạm lên / xuống xe của hành trình gợi ý và các trạm của tuyến đang chọn
+            DrawTransitStops(g, view, routeLabels);
+
+            // Điểm đi, điểm đến
+            bool hasStart = StartNode >= 0, hasEnd = EndNode >= 0;
+            PointF startP = hasStart ? PointOf(StartStop, StartNode) : new PointF();
+            PointF endP = hasEnd ? PointOf(EndStop, EndNode) : new PointF();
+            if (hasStart) { DrawPin(g, startP, "A", StartColor); used.Add(new RectangleF(startP.X - 15, startP.Y - 44, 30, 44)); }
+            if (hasEnd) { DrawPin(g, endP, "B", EndColor); used.Add(new RectangleF(endP.X - 15, endP.Y - 44, 30, 44)); }
+
+            // Nhãn: điểm đi/đến trước, rồi trạm trên tuyến, cuối cùng các trạm còn lại
+            if (hasStart) DrawLabel(g, "Đi: " + StopName(StartStop, "Điểm đi"), startP, PinFont, StartColor, 17f, used);
+            if (hasEnd) DrawLabel(g, "Đến: " + StopName(EndStop, "Điểm đến"), endP, PinFont, EndColor, 17f, used);
+            if (Zoom >= 16)
+                foreach (var kv in routeLabels) DrawLabel(g, kv.Key, kv.Value, RouteFont, InkColor, rr + 4f, used);
+            foreach (var kv in normalLabels) DrawLabel(g, kv.Key, kv.Value, StopFont, StopColor, r + 4f, used);
+
+            // 4b. Xe buýt đang chạy (mô phỏng)
+            DrawLiveBuses(g, view);
+            DrawMyLocation(g, view);
+            DrawDriver(g, view);
+            DrawBlocked(g, scale, view);
+            DrawWeights(g, view);
+            DrawSim(g, view);
+
+            // 5. Xe buýt chạy thử
+            if (BusMeters >= 0 && Route != null && Route.Points.Count > 1)
+            {
+                LatLng b = Route.PointAt(BusMeters);
+                DrawBus(g, ToScreen(b.Lat, b.Lng));
+            }
+
+            // 6. Tên trạm khi rê chuột
+            if (hoverStop >= 0 && hoverStop < RoadNet.Stops.Count)
+            {
+                BusStop s = RoadNet.Stops[hoverStop];
+                PointF p = ToScreen(s.Lat, s.Lng);
+                string tip = s.ToString();
+                SizeF ts = g.MeasureString(tip, PinFont, 10000, Fmt);
+                var rc = new RectangleF(p.X - ts.Width / 2 - 9, p.Y - ts.Height - 22, ts.Width + 18, ts.Height + 8);
+                using (GraphicsPath path = RoundRect(rc, 5f))
+                using (var bg = new SolidBrush(Color.FromArgb(235, 15, 23, 42)))
+                    g.FillPath(bg, path);
+                g.DrawString(tip, PinFont, Brushes.White, rc.X + 9, rc.Y + 4, Fmt);
+            }
+
+            DrawLegend(g);
+            if (ShowPois) DrawPoiLegend(g);
+            DrawAttribution(g);
+        }
+
+        // ----- Tuyến xe buýt -----
+        private static bool LineInView(BusLine l, RectLatLng v)
+        {
+            return !(l.MaxLat < v.Bottom || l.MinLat > v.Top || l.MaxLng < v.Left || l.MinLng > v.Right);
+        }
+
+        private PointF[] ScreenPoints(List<LatLng> pts)
+        {
+            var res = new PointF[pts.Count];
+            for (int i = 0; i < pts.Count; i++) res[i] = ToScreen(pts[i].Lat, pts[i].Lng);
+            return res;
+        }
+
+        private void DrawTransit(Graphics g, float scale, RectLatLng view)
+        {
+            // Các tuyến nền: nét mảnh, mờ hơn nếu đang chọn một tuyến khác
+            foreach (BusLine l in NetLines)
+            {
+                if (l == SelectedLine || !LineInView(l, view)) continue;
+                PointF[] pts = ScreenPoints(l.Path.Points);
+                if (pts.Length < 2) continue;
+                using (Pen pen = RoundPen(Color.FromArgb(SelectedLine != null ? 70 : 150, l.Color), Math.Max(2.5f, 3f * scale)))
+                    g.DrawLines(pen, pts);
+            }
+
+            // Tuyến đang chọn: nét đậm có viền trắng và mũi tên
+            if (SelectedLine != null && SelectedLine.Path.Points.Count > 1)
+            {
+                PointF[] pts = ScreenPoints(SelectedLine.Path.Points);
+                float w = Math.Max(4.5f, 5.5f * scale);
+                using (Pen casing = RoundPen(Color.White, w + 4f)) g.DrawLines(casing, pts);
+                using (Pen pen = RoundPen(SelectedLine.Color, w)) g.DrawLines(pen, pts);
+                if (Zoom >= 15) DrawArrows(g, pts, w);
+            }
+
+            // Hành trình gợi ý: đoạn đi xe tô màu tuyến, đoạn đi bộ nét đứt xám
+            if (!ShowItinerary) return;
+            foreach (MapLeg leg in ItinLegs)
+            {
+                PointF[] pts = ScreenPoints(leg.Points);
+                if (pts.Length < 2) continue;
+                if (leg.Walk)
+                {
+                    using (var pen = new Pen(Color.FromArgb(100, 116, 139), 3.4f))
+                    {
+                        pen.DashStyle = DashStyle.Dash;
+                        g.DrawLines(pen, pts);
+                    }
+                }
+    }
     }
     }
 }
