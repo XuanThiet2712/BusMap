@@ -433,5 +433,114 @@ namespace BusMap_LTDT.Mapping
         }
 
         // Các điểm của tuyến (đã đổi ra tọa độ màn hình) tới quãng đường upto
+        private PointF[] RouteScreenPoints(double upto)
+        {
+            var list = new List<PointF>();
+            List<LatLng> pts = Route.Points;
+            List<double> cum = Route.Cum;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                if (cum[i] <= upto)
+                {
+                    list.Add(ToScreen(pts[i].Lat, pts[i].Lng));
+                    continue;
+                }
+                if (i > 0)
+                {
+                    double seg = cum[i] - cum[i - 1];
+                    double t = seg > 0 ? (upto - cum[i - 1]) / seg : 0;
+                    list.Add(ToScreen(pts[i - 1].Lat + (pts[i].Lat - pts[i - 1].Lat) * t,
+                                      pts[i - 1].Lng + (pts[i].Lng - pts[i - 1].Lng) * t));
+                }
+                break;
+            }
+            return list.ToArray();
+        }
+
+        // Mũi tên trắng nhỏ trên tuyến để thấy chiều đi
+        private void DrawArrows(Graphics g, PointF[] pts, float w)
+        {
+            const float spacing = 90f;
+            float size = Math.Max(2.6f, w * 0.36f);
+            float next = spacing * 0.5f;
+            float walked = 0f;
+            using (Pen pen = RoundPen(Color.White, Math.Max(1.8f, w * 0.32f)))
+                for (int i = 1; i < pts.Length; i++)
+                {
+                    float dx = pts[i].X - pts[i - 1].X, dy = pts[i].Y - pts[i - 1].Y;
+                    float len = (float)Math.Sqrt(dx * dx + dy * dy);
+                    if (len < 0.01f) continue;
+                    float ux = dx / len, uy = dy / len;
+                    while (next <= walked + len)
+                    {
+                        float t = next - walked;
+                        float cx = pts[i - 1].X + ux * t, cy = pts[i - 1].Y + uy * t;
+                        next += spacing;
+                        if (cx < -20 || cy < -20 || cx > Width + 20 || cy > Height + 20) continue;
+                        var chevron = new[]
+                        {
+                            new PointF(cx - ux * size - uy * size, cy - uy * size + ux * size),
+                            new PointF(cx + ux * size, cy + uy * size),
+                            new PointF(cx - ux * size + uy * size, cy - uy * size - ux * size)
+                        };
+                        g.DrawLines(pen, chevron);
+                    }
+                    walked += len;
+                }
+        }
+
+        // Ghim giọt nước chỉ đúng vào vị trí trạm (mũi nhọn ở dưới), đầu ghim có chữ A (đi) / B (đến)
+        private void DrawPin(Graphics g, PointF c, string letter, Color color)
+        {
+            const float R = 14f;                       // bán kính đầu ghim
+            float cy = c.Y - 24f;                      // tâm đầu ghim nằm phía trên điểm chỉ
+
+            // vòng sáng + bóng dưới đất để thấy rõ chỗ ghim chạm
+            using (var halo = new SolidBrush(Color.FromArgb(55, color)))
+                g.FillEllipse(halo, c.X - 15, c.Y - 7, 30, 14);
+            using (var shadow = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
+                g.FillEllipse(shadow, c.X - 6, c.Y - 2.5f, 12, 5);
+
+            // thân ghim: hình tròn + mũi nhọn
+            using (var path = new GraphicsPath())
+            {
+                float k = (float)(Math.PI / 5.5);      // mũi nhọn hơi bo
+                path.AddArc(c.X - R, cy - R, 2 * R, 2 * R, 90 + (float)(k * 180 / Math.PI), 360 - 2 * (float)(k * 180 / Math.PI));
+                path.AddLine(c.X + R * (float)Math.Sin(k), cy + R * (float)Math.Cos(k), c.X, c.Y);
+                path.AddLine(c.X, c.Y, c.X - R * (float)Math.Sin(k), cy + R * (float)Math.Cos(k));
+                path.CloseFigure();
+
+                using (var body = new LinearGradientBrush(new RectangleF(c.X - R, cy - R, 2 * R, c.Y - cy + R),
+                           ControlPaint.Light(color, 0.35f), ControlPaint.Dark(color, 0.1f), LinearGradientMode.Vertical))
+                    g.FillPath(body, path);
+                using (var rim = new Pen(Color.White, 2.2f)) { rim.LineJoin = LineJoin.Round; g.DrawPath(rim, path); }
+            }
+
+            // vòng trắng ở giữa, chữ cái màu của ghim
+            using (var inner = new SolidBrush(Color.White))
+                g.FillEllipse(inner, c.X - 9, cy - 9, 18, 18);
+            using (var ink = new SolidBrush(ControlPaint.Dark(color, 0.05f)))
+                g.DrawString(letter, PinFont, ink, new RectangleF(c.X - 10, cy - 10, 20, 20), CenterFmt);
+        }
+
+        // Xe buýt chạy thử
+        private void DrawBus(Graphics g, PointF c)
+        {
+            using (var shadow = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
+                g.FillEllipse(shadow, c.X - 12, c.Y - 9, 24, 24);
+            using (var fill = new SolidBrush(InkColor))
+                g.FillEllipse(fill, c.X - 12, c.Y - 12, 24, 24);
+            using (var border = new Pen(Color.White, 2.4f))
+                g.DrawEllipse(border, c.X - 12, c.Y - 12, 24, 24);
+            var body = new RectangleF(c.X - 6, c.Y - 5, 12, 10);
+            using (GraphicsPath p = RoundRect(body, 2.5f))
+                g.FillPath(Brushes.White, p);
+            using (var win = new SolidBrush(InkColor))
+            {
+                g.FillRectangle(win, c.X - 4, c.Y - 3, 8, 3);
+                g.FillEllipse(win, c.X - 4, c.Y + 2, 2.4f, 2.4f);
+                g.FillEllipse(win, c.X + 1.6f, c.Y + 2, 2.4f, 2.4f);
+            }
+    }
     }
 }
