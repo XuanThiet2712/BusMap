@@ -1084,7 +1084,111 @@ namespace BusMap_LTDT.Mapping
             if (SimHasHLine)
             {
                 PointF a = ToScreen(SimHFrom.Lat, SimHFrom.Lng), b = ToScreen(SimHTo.Lat, SimHTo.Lng);
-    }
-    }
+                Color purple = Color.FromArgb(124, 58, 237);
+                using (var pen = new Pen(purple, 2.6f))
+                {
+                    pen.DashStyle = DashStyle.Dash;
+                    g.DrawLine(pen, a, b);
+                }
+                using (var ring = new Pen(purple, 3f)) g.DrawEllipse(ring, b.X - 13, b.Y - 13, 26, 26);   // đích
+                if (SimHText.Length > 0)
+                {
+                    SizeF ts = g.MeasureString(SimHText, PinFont, 10000, Fmt);
+                    var rc = new RectangleF((a.X + b.X) / 2 - ts.Width / 2 - 7, (a.Y + b.Y) / 2 - ts.Height / 2 - 3, ts.Width + 14, ts.Height + 6);
+                    using (GraphicsPath hp = RoundRect(rc, 6f))
+                    using (var hb = new SolidBrush(purple))
+                        g.FillPath(hb, hp);
+                    g.DrawString(SimHText, PinFont, Brushes.White, rc.X + 7, rc.Y + 3, Fmt);
+                }
+            }
+
+            if (SimCurrentNode >= 0 && SimCurrentNode < RoadNet.Nodes.Count)
+                DrawSimFocus(g, RoadNet.Nodes[SimCurrentNode], view, blue);
+            if (SimCurrentStop >= 0 && SimCurrentStop < RoadNet.Stops.Count)
+                DrawSimFocus(g, new LatLng(RoadNet.Stops[SimCurrentStop].Lat, RoadNet.Stops[SimCurrentStop].Lng), view, blue);
+        }
+
+        private void DrawSimFocus(Graphics g, LatLng at, RectLatLng view, Color color)
+        {
+            if (!InView(at.Lat, at.Lng, view)) return;
+            PointF c = ToScreen(at.Lat, at.Lng);
+            using (var halo = new SolidBrush(Color.FromArgb(55, color))) g.FillEllipse(halo, c.X - 18, c.Y - 18, 36, 36);
+            using (var w = new SolidBrush(Color.White)) g.FillEllipse(w, c.X - 8, c.Y - 8, 16, 16);
+            using (var b = new SolidBrush(color)) g.FillEllipse(b, c.X - 5.5f, c.Y - 5.5f, 11, 11);
+        }
+
+        // Nhãn nhỏ nền màu phía trên một điểm
+        private void DrawTag(Graphics g, string text, PointF c, Color color)
+        {
+            SizeF ts = g.MeasureString(text, SmallFont, 10000, Fmt);
+            var rc = new RectangleF(c.X - ts.Width / 2 - 7, c.Y - 40, ts.Width + 14, ts.Height + 4);
+            using (GraphicsPath path = RoundRect(rc, 5f))
+            using (var bg = new SolidBrush(color))
+                g.FillPath(bg, path);
+            g.DrawString(text, SmallFont, Brushes.White, rc.X + 7, rc.Y + 2, Fmt);
+        }
+
+        // =====================================================================
+        //  HÀM PHỤ
+        // =====================================================================
+        private PointF ToScreen(double lat, double lng)
+        {
+            GPoint s = FromLatLngToLocal(new PointLatLng(lat, lng));
+            return new PointF(s.X, s.Y);
+        }
+
+        private PointF PointOf(int stop, int node)
+        {
+            if (stop >= 0 && stop < RoadNet.Stops.Count) return ToScreen(RoadNet.Stops[stop].Lat, RoadNet.Stops[stop].Lng);
+            return ToScreen(RoadNet.Nodes[node].Lat, RoadNet.Nodes[node].Lng);
+        }
+
+        private string StopName(int stop, string fallback)
+        {
+            return stop >= 0 && stop < RoadNet.Stops.Count ? RoadNet.Stops[stop].ToString() : fallback;
+        }
+
+        public static bool InView(double lat, double lng, RectLatLng v)
+        {
+            return lat <= v.Top && lat >= v.Bottom && lng >= v.Left && lng <= v.Right;
+        }
+
+        private static GraphicsPath RoundRect(RectangleF r, float radius)
+        {
+            float d = radius * 2;
+            var p = new GraphicsPath();
+            p.AddArc(r.X, r.Y, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+
+        private void DrawEdges(Graphics g, Pen pen, List<int> list, RectLatLng view)
+        {
+            for (int i = 0; i < list.Count; i++) DrawEdge(g, pen, list[i], view);
+        }
+
+        // Vẽ một đoạn đường (kể cả điểm uốn). Đoạn nằm hoàn toàn ngoài màn hình thì bỏ qua.
+        private void DrawEdge(Graphics g, Pen pen, int edgeIndex, RectLatLng view)
+        {
+            RoadEdge e = RoadNet.Edges[edgeIndex];
+            if (e.MaxLat < view.Bottom || e.MinLat > view.Top || e.MaxLng < view.Left || e.MinLng > view.Right) return;
+
+            LatLng a = RoadNet.Nodes[e.From];
+            LatLng b = RoadNet.Nodes[e.To];
+            if (e.Geometry == null || e.Geometry.Length == 0)
+            {
+                g.DrawLine(pen, ToScreen(a.Lat, a.Lng), ToScreen(b.Lat, b.Lng));
+                return;
+            }
+
+            var pts = new List<PointF>(e.Geometry.Length + 2);
+            pts.Add(ToScreen(a.Lat, a.Lng));
+            foreach (LatLng p in e.Geometry) pts.Add(ToScreen(p.Lat, p.Lng));
+            pts.Add(ToScreen(b.Lat, b.Lng));
+            g.DrawLines(pen, pts.ToArray());
+        }
     }
 }
