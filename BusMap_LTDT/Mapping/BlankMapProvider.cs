@@ -25,8 +25,29 @@ namespace BusMap_LTDT.Mapping
                 using (Graphics g = Graphics.FromImage(bmp)) g.Clear(color);
                 using (var ms = new MemoryStream())
                 {
-    }
-    }
-    }
+                    bmp.Save(ms, ImageFormat.Png);
+                    tile = ms.ToArray();
+                }
+            }
+        }
+
+        public override Guid Id { get { return ProviderId; } }
+        public override string Name { get { return "Blank"; } }
+        public override PureProjection Projection { get { return MercatorProjection.Instance; } }
+
+        private GMapProvider[] overlays;
+        public override GMapProvider[] Overlays
+        {
+            get
+            {
+                if (overlays == null) overlays = new GMapProvider[] { this };
+                return overlays;
+            }
+        }
+
+        public override PureImage GetTileImage(GPoint pos, int zoom)
+        {
+            return GMapImageProxy.Instance.FromArray(tile);
+        }
     }
 }
