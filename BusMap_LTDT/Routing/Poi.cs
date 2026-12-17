@@ -85,7 +85,46 @@ namespace BusMap_LTDT.Routing
             foreach (XmlNode el in doc.DocumentElement.ChildNodes)
             {
                 if (el.NodeType != XmlNodeType.Element || (el.Name != "node" && el.Name != "way")) continue;
-    }
-    }
+                string lat = null, lon = null;
+                if (el.Name == "node") { lat = Attr(el, "lat"); lon = Attr(el, "lon"); }
+                else { XmlNode c = el.SelectSingleNode("center"); if (c != null) { lat = Attr(c, "lat"); lon = Attr(c, "lon"); } }
+                double la, ln;
+                if (!double.TryParse(lat, NumberStyles.Float, inv, out la) || !double.TryParse(lon, NumberStyles.Float, inv, out ln)) continue;
+
+                string name = null, amenity = null, shop = null, leisure = null, tourism = null, historic = null;
+                foreach (XmlNode t in el.SelectNodes("tag"))
+                {
+                    string k = Attr(t, "k"), v = Attr(t, "v");
+                    if (k == "name:vi" || (k == "name" && name == null)) name = v;
+                    else if (k == "amenity") amenity = v; else if (k == "shop") shop = v;
+                    else if (k == "leisure") leisure = v; else if (k == "tourism") tourism = v; else if (k == "historic") historic = v;
+                }
+                if (string.IsNullOrWhiteSpace(name)) continue;       // địa điểm không tên thì bỏ cho đỡ rối
+                PoiKind kind;
+                if (amenity == "hospital") kind = PoiKind.Hospital;
+                else if (amenity == "school" || amenity == "kindergarten") kind = PoiKind.School;
+                else if (amenity == "university" || amenity == "college") kind = PoiKind.University;
+                else if (amenity == "marketplace" || shop != null) kind = PoiKind.Market;
+                else if (leisure == "park") kind = PoiKind.Park;
+                else if (tourism != null || historic != null) kind = PoiKind.Landmark;
+                else continue;
+                if (!seen.Add(kind + "|" + name.ToLowerInvariant())) continue;
+                res.Add(new Poi { Kind = kind, Lat = la, Lng = ln, Name = name.Trim() });
+            }
+
+            var sb = new StringBuilder();
+            foreach (Poi p in res)
+                sb.Append(p.Kind).Append(',').Append(p.Lat.ToString("F6", inv)).Append(',').Append(p.Lng.ToString("F6", inv))
+                  .Append(',').Append(p.Name.Replace(',', ' ').Replace('\n', ' ')).Append('\n');
+            Directory.CreateDirectory(areaDir);
+            File.WriteAllText(Path.Combine(areaDir, "pois.csv"), sb.ToString(), new UTF8Encoding(false));
+            return res.Count;
+        }
+
+        private static string Attr(XmlNode n, string name)
+        {
+            XmlAttribute a = n.Attributes[name];
+            return a == null ? null : a.Value;
+        }
     }
 }
