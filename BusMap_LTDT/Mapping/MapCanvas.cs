@@ -867,6 +867,115 @@ namespace BusMap_LTDT.Mapping
             for (int ei = 0; ei < RoadNet.Edges.Count; ei++)
             {
                 if (!EdgeInView(RoadNet.Edges[ei], view)) continue;
+                List<PointF> pts = EdgePoints(ei);
+                for (int i = 1; i < pts.Count; i++)
+                {
+                    double d = SegDist2(x, y, pts[i - 1], pts[i]);
+                    if (d < bestD) { bestD = d; best = ei; }
+                }
+            }
+            return best;
+        }
+
+        private static double SegDist2(double px, double py, PointF a, PointF b)
+        {
+            double dx = b.X - a.X, dy = b.Y - a.Y, len2 = dx * dx + dy * dy;
+            double t = len2 <= 0 ? 0 : Math.Max(0, Math.Min(1, ((px - a.X) * dx + (py - a.Y) * dy) / len2));
+            double cx = a.X + t * dx - px, cy = a.Y + t * dy - py;
+            return cx * cx + cy * cy;
+        }
+
+        private void DrawBlocked(Graphics g, float scale, RectLatLng view)
+        {
+            if (RoadNet == null || RoadNet.Blocked == null) return;
+            Color red = Color.FromArgb(220, 38, 38);
+
+            if ((BlockMode || ShowWeights || ShowNodes) && hoverEdge >= 0 && hoverEdge < RoadNet.Edges.Count)
+                using (Pen hp = RoundPen(Color.FromArgb(150, 234, 88, 12), 7f * scale + 3f))
+                    g.DrawLines(hp, EdgePoints(hoverEdge).ToArray());
+
+            using (Pen pen = new Pen(red, 4f * scale + 1.5f))
+            {
+                pen.DashStyle = DashStyle.Dash;
+                pen.StartCap = LineCap.Round;
+                pen.EndCap = LineCap.Round;
+                for (int ei = 0; ei < RoadNet.Edges.Count; ei++)
+                {
+                    if (!RoadNet.Blocked[ei] || !EdgeInView(RoadNet.Edges[ei], view)) continue;
+                    List<PointF> pts = EdgePoints(ei);
+                    g.DrawLines(pen, pts.ToArray());
+
+                    PointF mid = pts[pts.Count / 2];
+                    if (pts.Count % 2 == 0) mid = new PointF((pts[pts.Count / 2 - 1].X + mid.X) / 2, (pts[pts.Count / 2 - 1].Y + mid.Y) / 2);
+                    using (var bg = new SolidBrush(red)) g.FillEllipse(bg, mid.X - 9, mid.Y - 9, 18, 18);
+                    using (var wp = new Pen(Color.White, 2.2f))
+                    {
+                        g.DrawLine(wp, mid.X - 4, mid.Y - 4, mid.X + 4, mid.Y + 4);
+                        g.DrawLine(wp, mid.X - 4, mid.Y + 4, mid.X + 4, mid.Y - 4);
+                    }
+                }
+            }
+        }
+
+        // ----- Đồ thị: số đỉnh và trọng số từng đoạn đường -----
+        private static string ClassName(int c)
+        {
+            switch (c)
+            {
+                case 3: return "trục chính";
+                case 2: return "đường lớn";
+                case 1: return "đường vừa";
+                default: return "đường nhỏ";
+            }
+        }
+
+        private void DrawWeights(Graphics g, RectLatLng view)
+        {
+            if ((!ShowWeights && !ShowNodes) || RoadNet == null) return;
+
+            var visible = new List<int>();
+            for (int ei = 0; ei < RoadNet.Edges.Count; ei++)
+                if (EdgeInView(RoadNet.Edges[ei], view)) visible.Add(ei);
+
+            if (Zoom < 15 || visible.Count > 450)
+            {
+                string what = ShowNodes && ShowWeights ? "đỉnh và trọng số" : (ShowNodes ? "đỉnh" : "trọng số");
+                string hint = "Phóng to thêm để thấy " + what + " (đang có " + visible.Count + " đoạn đường trên màn hình)";
+                SizeF hs = g.MeasureString(hint, SmallFont, 10000, Fmt);
+                var hr = new RectangleF((Width - hs.Width) / 2 - 8, 14, hs.Width + 16, hs.Height + 8);
+                using (GraphicsPath hp = RoundRect(hr, 6f))
+                using (var hb = new SolidBrush(Color.FromArgb(230, 30, 41, 59)))
+                    g.FillPath(hb, hp);
+                g.DrawString(hint, SmallFont, Brushes.White, hr.X + 8, hr.Y + 4, Fmt);
+                return;
+            }
+
+            var used = new List<RectangleF>();
+            using (var navy = new SolidBrush(Color.FromArgb(15, 23, 42)))
+            using (var wbg = new SolidBrush(Color.FromArgb(240, 255, 255, 255)))
+            using (var edgePen = new Pen(Color.FromArgb(148, 163, 184), 1f))
+            {
+                // Đỉnh: vòng tròn có số, kèm tên trạm nếu giao lộ đó có trạm
+                var nodeSeen = new HashSet<int>();
+                foreach (int ei in visible)
+                {
+                    RoadEdge e = RoadNet.Edges[ei];
+                    nodeSeen.Add(e.From);
+                    nodeSeen.Add(e.To);
+                }
+                var stopAtNode = new Dictionary<int, string>();
+                foreach (BusStop st in RoadNet.Stops)
+                    if (!stopAtNode.ContainsKey(st.Node)) stopAtNode[st.Node] = st.ToString();
+
+                // Trọng số trước (chip nhỏ ở giữa đoạn đường), đỉnh vẽ đè lên
+                foreach (int ei in visible)
+                {
+                    if (!ShowWeights) break;
+                    RoadEdge e = RoadNet.Edges[ei];
+                    List<PointF> pts = EdgePoints(ei);
+                    PointF mid = MidOfPolyline(pts);
+                    string text = e.Length.ToString("0") + " m" + (e.OneWay ? " ▸" : "");
+    }
     }
     }
     }
