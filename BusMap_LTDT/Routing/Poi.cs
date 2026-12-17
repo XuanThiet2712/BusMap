@@ -42,6 +42,50 @@ namespace BusMap_LTDT.Routing
             var res = new List<Poi>();
             foreach (Poi p in all)
                 if (p.Lat >= s && p.Lat <= n && p.Lng >= w && p.Lng <= e) res.Add(p);
+            return res;
+        }
+
+        public static List<Poi> Read(string path)
+        {
+            var res = new List<Poi>();
+            if (!File.Exists(path)) return res;
+            foreach (string line in File.ReadAllLines(path, Encoding.UTF8))
+            {
+                string[] p = line.Split(new[] { ',' }, 4);
+                double la, ln; PoiKind k;
+                if (p.Length < 4 || !Enum.TryParse(p[0], true, out k) ||
+                    !double.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out la) ||
+                    !double.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out ln)) continue;
+                res.Add(new Poi { Kind = k, Lat = la, Lng = ln, Name = p[3].Trim() });
+            }
+            return res;
+        }
+
+        // Tải từ OpenStreetMap (Overpass). Gọi trong luồng nền. Trả về số địa điểm.
+        public static int Download(double s, double w, double n, double e, string areaDir, Action<string> progress)
+        {
+            var inv = CultureInfo.InvariantCulture;
+            string box = s.ToString("F6", inv) + "," + w.ToString("F6", inv) + "," + n.ToString("F6", inv) + "," + e.ToString("F6", inv);
+            string[] filters = {
+                "[\"amenity\"=\"hospital\"]", "[\"amenity\"~\"^(school|kindergarten)$\"]", "[\"amenity\"~\"^(university|college)$\"]",
+                "[\"amenity\"=\"marketplace\"]", "[\"shop\"~\"^(mall|supermarket|department_store)$\"]",
+                "[\"leisure\"=\"park\"]", "[\"tourism\"~\"^(attraction|museum|zoo)$\"]", "[\"historic\"~\"^(monument|memorial|castle)$\"]"
+            };
+            var q = new StringBuilder("[out:xml][timeout:90];(");
+            foreach (string f in filters)
+                q.Append("node").Append(f).Append("(").Append(box).Append(");way").Append(f).Append("(").Append(box).Append(");");
+            q.Append(");out center tags;");
+
+            byte[] data = OsmImporter.Post(q.ToString(), 120000, progress);
+            var doc = new XmlDocument();
+            doc.LoadXml(Encoding.UTF8.GetString(data));
+
+            var res = new List<Poi>();
+            var seen = new HashSet<string>();
+            foreach (XmlNode el in doc.DocumentElement.ChildNodes)
+            {
+                if (el.NodeType != XmlNodeType.Element || (el.Name != "node" && el.Name != "way")) continue;
+    }
     }
     }
 }
