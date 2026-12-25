@@ -35,6 +35,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Device" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -55,10 +56,17 @@
     <Compile Include="Forms\PercenBar.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Forms\PoiForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\PoiForm.Designer.cs">
+      <DependentUpon>PoiForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\UiTheme.cs" />
     <Compile Include="Mapping\BlankMapProvider.cs" />
     <Compile Include="Mapping\MapCanvas.cs" />
     <Compile Include="Routing\Poi.cs" />
+    <Compile Include="Services\LocationService.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
