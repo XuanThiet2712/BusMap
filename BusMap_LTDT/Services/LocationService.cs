@@ -24,6 +24,31 @@ namespace BusMap_LTDT.Services
     {
         public static Task<MyLocation> GetAsync()
         {
-    }
+            return Task.Run(() =>
+            {
+                MyLocation r = FromWindows();
+                return r ?? FromIp();
+            });
+        }
+
+        private static MyLocation FromWindows()
+        {
+            try
+            {
+                using (var w = new GeoCoordinateWatcher(GeoPositionAccuracy.Default))
+                {
+                    if (!w.TryStart(false, TimeSpan.FromSeconds(6))) return null;
+                    for (int i = 0; i < 40; i++)        // chờ tối đa ~8 giây
+                    {
+                        GeoCoordinate c = w.Position.Location;
+                        if (c != null && !c.IsUnknown && !double.IsNaN(c.Latitude))
+                            return new MyLocation { Lat = c.Latitude, Lng = c.Longitude, Source = "định vị của Windows", Approximate = false };
+                        Thread.Sleep(200);
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
     }
 }
