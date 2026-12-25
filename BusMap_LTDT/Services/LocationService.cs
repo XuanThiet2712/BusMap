@@ -50,5 +50,29 @@ namespace BusMap_LTDT.Services
             catch { }
             return null;
         }
+
+        private static MyLocation FromIp()
+        {
+            try
+            {
+                var req = (HttpWebRequest)WebRequest.Create("http://ip-api.com/json/?fields=status,lat,lon,city");
+                req.UserAgent = "BusMapDemo/1.0";
+                req.Timeout = 6000;
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                using (var rd = new StreamReader(resp.GetResponseStream()))
+                {
+                    string j = rd.ReadToEnd();
+                    Match la = Regex.Match(j, "\"lat\"\\s*:\\s*(-?[0-9.]+)"), lo = Regex.Match(j, "\"lon\"\\s*:\\s*(-?[0-9.]+)");
+                    if (!j.Contains("\"success\"") || !la.Success || !lo.Success) return null;
+                    return new MyLocation
+                    {
+                        Lat = double.Parse(la.Groups[1].Value, CultureInfo.InvariantCulture),
+                        Lng = double.Parse(lo.Groups[1].Value, CultureInfo.InvariantCulture),
+                        Source = "địa chỉ IP", Approximate = true
+                    };
+                }
+            }
+            catch { return null; }
+        }
     }
 }
