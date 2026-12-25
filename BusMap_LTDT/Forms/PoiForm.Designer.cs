@@ -77,6 +77,84 @@ namespace BusMap_LTDT.Forms
             this.lblKinds.Location = new System.Drawing.Point(12, 62);
             this.lblKinds.Name = "lblKinds";
             this.lblKinds.Size = new System.Drawing.Size(200, 18);
+            this.lblKinds.TabIndex = 2;
+            this.lblKinds.Text = "Lọc theo loại (cũng lọc trên bản đồ)";
+            // 
+            // flowKinds
+            // 
+            this.flowKinds.Controls.Add(this.chkHospital);
+            this.flowKinds.Controls.Add(this.chkSchool);
+            this.flowKinds.Controls.Add(this.chkUniversity);
+            this.flowKinds.Controls.Add(this.chkMarket);
+            this.flowKinds.Controls.Add(this.chkPark);
+            this.flowKinds.Controls.Add(this.chkLandmark);
+            this.flowKinds.Controls.Add(this.btnKindAll);
+            this.flowKinds.Location = new System.Drawing.Point(12, 84);
+            this.flowKinds.Name = "flowKinds";
+            this.flowKinds.Size = new System.Drawing.Size(356, 58);
+            this.flowKinds.TabIndex = 3;
+            // 
+            // chkHospital
+            // 
+            this.chkHospital.Name = "chkHospital";
+            this.chkHospital.Size = new System.Drawing.Size(100, 22);
+            this.chkHospital.TabIndex = 0;
+            this.chkHospital.Text = "Bệnh viện";
+            this.chkHospital.AutoSize = true;
+            this.chkHospital.Checked = true;
+            this.chkHospital.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkHospital.Margin = new System.Windows.Forms.Padding(0, 0, 8, 2);
+            this.chkHospital.CheckedChanged += new System.EventHandler(this.chkKind_CheckedChanged);
+            // 
+            // chkSchool
+            // 
+            this.chkSchool.Name = "chkSchool";
+            this.chkSchool.Size = new System.Drawing.Size(100, 22);
+            this.chkSchool.TabIndex = 1;
+            this.chkSchool.Text = "Trường học";
+            this.chkSchool.AutoSize = true;
+            this.chkSchool.Checked = true;
+            this.chkSchool.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkSchool.Margin = new System.Windows.Forms.Padding(0, 0, 8, 2);
+            this.chkSchool.CheckedChanged += new System.EventHandler(this.chkKind_CheckedChanged);
+            // 
+            // chkUniversity
+            // 
+            this.chkUniversity.Name = "chkUniversity";
+            this.chkUniversity.Size = new System.Drawing.Size(100, 22);
+            this.chkUniversity.TabIndex = 2;
+            this.chkUniversity.Text = "Đại học";
+            this.chkUniversity.AutoSize = true;
+            this.chkUniversity.Checked = true;
+            this.chkUniversity.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkUniversity.Margin = new System.Windows.Forms.Padding(0, 0, 8, 2);
+            this.chkUniversity.CheckedChanged += new System.EventHandler(this.chkKind_CheckedChanged);
+            // 
+            // chkMarket
+            // 
+            this.chkMarket.Name = "chkMarket";
+            this.chkMarket.Size = new System.Drawing.Size(100, 22);
+            this.chkMarket.TabIndex = 3;
+            this.chkMarket.Text = "Chợ / TTTM";
+            this.chkMarket.AutoSize = true;
+            this.chkMarket.Checked = true;
+            this.chkMarket.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkMarket.Margin = new System.Windows.Forms.Padding(0, 0, 8, 2);
+            this.chkMarket.CheckedChanged += new System.EventHandler(this.chkKind_CheckedChanged);
+            // 
+            // chkPark
+            // 
+            this.chkPark.Name = "chkPark";
+            this.chkPark.Size = new System.Drawing.Size(100, 22);
+            this.chkPark.TabIndex = 4;
+            this.chkPark.Text = "Công viên";
+            this.chkPark.AutoSize = true;
+            this.chkPark.Checked = true;
+            this.chkPark.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkPark.Margin = new System.Windows.Forms.Padding(0, 0, 8, 2);
+            this.chkPark.CheckedChanged += new System.EventHandler(this.chkKind_CheckedChanged);
+            // 
+            // chkLandmark
     }
     }
 }
