@@ -60,5 +60,36 @@ namespace BusMap_LTDT.Forms
                 if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(c);
             return sb.ToString().Replace('đ', 'd').Replace('Đ', 'D').ToLowerInvariant();
         }
+
+        private void Refill()
+        {
+            HashSet<PoiKind> kinds = Current();
+            string key = Fold(txtSearch.Text.Trim());
+            shown.Clear();
+            lstPois.Items.Clear();
+
+            var sorted = new List<Poi>(all);
+            sorted.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            foreach (Poi p in sorted)
+            {
+                if (!kinds.Contains(p.Kind)) continue;
+                if (key.Length > 0 && Fold(p.Name).IndexOf(key, StringComparison.Ordinal) < 0) continue;
+                shown.Add(p);
+                lstPois.Items.Add("[" + Poi.KindName(p.Kind) + "]  " + p.Name);
+            }
+            lblCount.Text = shown.Count + " / " + all.Count + " địa điểm" +
+                            (all.Count == 0 ? " (khu vực này chưa có, hãy bấm \"Tải địa điểm\")" : "");
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e) { Refill(); }
+
+        private void chkKind_CheckedChanged(object sender, EventArgs e)
+        {
+            if (loading) return;
+            Refill();
+            onFilter(Current());
+        }
+
+        private void btnKindAll_Click(object sender, EventArgs e)
     }
 }
