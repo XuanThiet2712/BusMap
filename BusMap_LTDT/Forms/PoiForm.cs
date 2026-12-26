@@ -91,5 +91,33 @@ namespace BusMap_LTDT.Forms
         }
 
         private void btnKindAll_Click(object sender, EventArgs e)
+        {
+            bool any = false;
+            foreach (CheckBox c in kindOf.Keys) if (!c.Checked) any = true;
+            loading = true;
+            foreach (CheckBox c in kindOf.Keys) c.Checked = any;      // còn loại chưa chọn thì chọn hết, ngược lại bỏ hết
+            loading = false;
+            Refill();
+            onFilter(Current());
+        }
+
+        private Poi Selected()
+        {
+            int i = lstPois.SelectedIndex;
+            return i >= 0 && i < shown.Count ? shown[i] : null;
+        }
+
+        private void lstPois_DoubleClick(object sender, EventArgs e) { Act(0); }
+        private void btnPoiView_Click(object sender, EventArgs e) { Act(0); }
+        private void btnPoiA_Click(object sender, EventArgs e) { Act(1); }
+        private void btnPoiB_Click(object sender, EventArgs e) { Act(2); }
+
+        private void Act(int what)
+        {
+            Poi p = Selected();
+            if (p == null) { lblPoiHint.Text = "Hãy chọn một địa điểm trong danh sách."; return; }
+            lblPoiHint.Text = "Bấm đúp một địa điểm để xem trên bản đồ.";
+            onAction(p, what);
+        }
     }
 }
