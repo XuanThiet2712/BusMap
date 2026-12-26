@@ -29,6 +29,36 @@ namespace BusMap_LTDT.Forms
             kindOf[chkUniversity] = PoiKind.University;
             kindOf[chkMarket] = PoiKind.Market;
             kindOf[chkPark] = PoiKind.Park;
-    }
+            kindOf[chkLandmark] = PoiKind.Landmark;
+
+            loading = true;
+            foreach (KeyValuePair<CheckBox, PoiKind> kv in kindOf)
+                kv.Key.Checked = filter == null || filter.Contains(kv.Value);
+            loading = false;
+        }
+
+        public void SetPois(List<Poi> pois)
+        {
+            all = pois ?? new List<Poi>();
+            Refill();
+        }
+
+        private HashSet<PoiKind> Current()
+        {
+            var set = new HashSet<PoiKind>();
+            foreach (KeyValuePair<CheckBox, PoiKind> kv in kindOf) if (kv.Key.Checked) set.Add(kv.Value);
+            return set;
+        }
+
+        // Bỏ dấu tiếng Việt để gõ "benh vien" vẫn tìm ra "Bệnh viện"
+        private static string Fold(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            string d = s.Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder();
+            foreach (char c in d)
+                if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(c);
+            return sb.ToString().Replace('đ', 'd').Replace('Đ', 'D').ToLowerInvariant();
+        }
     }
 }
