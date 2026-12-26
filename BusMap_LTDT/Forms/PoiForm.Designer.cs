@@ -234,6 +234,81 @@ namespace BusMap_LTDT.Forms
             this.btnPoiA.Click += new System.EventHandler(this.btnPoiA_Click);
             // 
             // btnPoiB
-    }
+            // 
+            this.btnPoiB.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
+            this.btnPoiB.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnPoiB.FlatAppearance.BorderSize = 0;
+            this.btnPoiB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPoiB.ForeColor = System.Drawing.Color.FromArgb(255, 255, 255);
+            this.btnPoiB.Location = new System.Drawing.Point(248, 32);
+            this.btnPoiB.Name = "btnPoiB";
+            this.btnPoiB.Size = new System.Drawing.Size(112, 30);
+            this.btnPoiB.TabIndex = 3;
+            this.btnPoiB.Text = "Đặt làm điểm đến B";
+            this.btnPoiB.UseVisualStyleBackColor = false;
+            this.btnPoiB.Click += new System.EventHandler(this.btnPoiB_Click);
+            // 
+            // lblPoiHint
+            // 
+            this.lblPoiHint.AutoSize = false;
+            this.lblPoiHint.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            this.lblPoiHint.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblPoiHint.Location = new System.Drawing.Point(12, 66);
+            this.lblPoiHint.Name = "lblPoiHint";
+            this.lblPoiHint.Size = new System.Drawing.Size(356, 20);
+            this.lblPoiHint.TabIndex = 4;
+            this.lblPoiHint.Text = "Bấm đúp một địa điểm để xem trên bản đồ.";
+            // 
+            // lstPois
+            // 
+            this.lstPois.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lstPois.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lstPois.Name = "lstPois";
+            this.lstPois.TabIndex = 0;
+            this.lstPois.FormattingEnabled = true;
+            this.lstPois.IntegralHeight = false;
+            this.lstPois.ItemHeight = 17;
+            this.lstPois.DoubleClick += new System.EventHandler(this.lstPois_DoubleClick);
+            // 
+            // PoiForm
+            // 
+            this.Controls.Add(this.lstPois);
+            this.Controls.Add(this.pnlBottomP);
+            this.Controls.Add(this.pnlTopP);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.ClientSize = new System.Drawing.Size(380, 560);
+            this.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+            this.Name = "PoiForm";
+            this.ShowInTaskbar = false;
+            this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+            this.Text = "Lọc địa điểm";
+            this.pnlTopP.ResumeLayout(false);
+            this.flowKinds.ResumeLayout(false);
+            this.pnlBottomP.ResumeLayout(false);
+            this.ResumeLayout(false);
+        }
+
+        #endregion
+
+        private System.Windows.Forms.Panel pnlTopP;
+        private System.Windows.Forms.Label lblSearch;
+        private System.Windows.Forms.TextBox txtSearch;
+        private System.Windows.Forms.Label lblKinds;
+        private System.Windows.Forms.FlowLayoutPanel flowKinds;
+        private System.Windows.Forms.CheckBox chkHospital;
+        private System.Windows.Forms.CheckBox chkSchool;
+        private System.Windows.Forms.CheckBox chkUniversity;
+        private System.Windows.Forms.CheckBox chkMarket;
+        private System.Windows.Forms.CheckBox chkPark;
+        private System.Windows.Forms.CheckBox chkLandmark;
+        private System.Windows.Forms.Button btnKindAll;
+        private System.Windows.Forms.Panel pnlBottomP;
+        private System.Windows.Forms.Label lblCount;
+        private System.Windows.Forms.Button btnPoiView;
+        private System.Windows.Forms.Button btnPoiA;
+        private System.Windows.Forms.Button btnPoiB;
+        private System.Windows.Forms.Label lblPoiHint;
+        private System.Windows.Forms.ListBox lstPois;
     }
 }
