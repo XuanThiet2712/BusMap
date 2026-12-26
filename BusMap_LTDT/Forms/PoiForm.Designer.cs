@@ -155,6 +155,85 @@ namespace BusMap_LTDT.Forms
             this.chkPark.CheckedChanged += new System.EventHandler(this.chkKind_CheckedChanged);
             // 
             // chkLandmark
+            // 
+            this.chkLandmark.Name = "chkLandmark";
+            this.chkLandmark.Size = new System.Drawing.Size(100, 22);
+            this.chkLandmark.TabIndex = 5;
+            this.chkLandmark.Text = "Danh lam";
+            this.chkLandmark.AutoSize = true;
+            this.chkLandmark.Checked = true;
+            this.chkLandmark.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkLandmark.Margin = new System.Windows.Forms.Padding(0, 0, 8, 2);
+            this.chkLandmark.CheckedChanged += new System.EventHandler(this.chkKind_CheckedChanged);
+            // 
+            // btnKindAll
+            // 
+            this.btnKindAll.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
+            this.btnKindAll.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnKindAll.FlatAppearance.BorderSize = 0;
+            this.btnKindAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnKindAll.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
+            this.btnKindAll.Name = "btnKindAll";
+            this.btnKindAll.Size = new System.Drawing.Size(100, 24);
+            this.btnKindAll.TabIndex = 9;
+            this.btnKindAll.Text = "Tất cả / Bỏ";
+            this.btnKindAll.UseVisualStyleBackColor = false;
+            this.btnKindAll.Click += new System.EventHandler(this.btnKindAll_Click);
+            // 
+            // pnlBottomP
+            // 
+            this.pnlBottomP.Controls.Add(this.lblCount);
+            this.pnlBottomP.Controls.Add(this.btnPoiView);
+            this.pnlBottomP.Controls.Add(this.btnPoiA);
+            this.pnlBottomP.Controls.Add(this.btnPoiB);
+            this.pnlBottomP.Controls.Add(this.lblPoiHint);
+            this.pnlBottomP.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            this.pnlBottomP.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBottomP.Name = "pnlBottomP";
+            this.pnlBottomP.Size = new System.Drawing.Size(380, 92);
+            this.pnlBottomP.TabIndex = 1;
+            // 
+            // lblCount
+            // 
+            this.lblCount.AutoSize = false;
+            this.lblCount.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            this.lblCount.Location = new System.Drawing.Point(12, 8);
+            this.lblCount.Name = "lblCount";
+            this.lblCount.Size = new System.Drawing.Size(356, 18);
+            this.lblCount.TabIndex = 0;
+            this.lblCount.Text = "0 địa điểm";
+            // 
+            // btnPoiView
+            // 
+            this.btnPoiView.BackColor = System.Drawing.Color.FromArgb(51, 65, 85);
+            this.btnPoiView.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnPoiView.FlatAppearance.BorderSize = 0;
+            this.btnPoiView.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPoiView.ForeColor = System.Drawing.Color.FromArgb(255, 255, 255);
+            this.btnPoiView.Location = new System.Drawing.Point(12, 32);
+            this.btnPoiView.Name = "btnPoiView";
+            this.btnPoiView.Size = new System.Drawing.Size(112, 30);
+            this.btnPoiView.TabIndex = 1;
+            this.btnPoiView.Text = "Xem trên bản đồ";
+            this.btnPoiView.UseVisualStyleBackColor = false;
+            this.btnPoiView.Click += new System.EventHandler(this.btnPoiView_Click);
+            // 
+            // btnPoiA
+            // 
+            this.btnPoiA.BackColor = System.Drawing.Color.FromArgb(22, 163, 74);
+            this.btnPoiA.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnPoiA.FlatAppearance.BorderSize = 0;
+            this.btnPoiA.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPoiA.ForeColor = System.Drawing.Color.FromArgb(255, 255, 255);
+            this.btnPoiA.Location = new System.Drawing.Point(130, 32);
+            this.btnPoiA.Name = "btnPoiA";
+            this.btnPoiA.Size = new System.Drawing.Size(112, 30);
+            this.btnPoiA.TabIndex = 2;
+            this.btnPoiA.Text = "Đặt làm điểm đi A";
+            this.btnPoiA.UseVisualStyleBackColor = false;
+            this.btnPoiA.Click += new System.EventHandler(this.btnPoiA_Click);
+            // 
+            // btnPoiB
     }
     }
 }
