@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TestMap.Routing
+namespace BusMap_LTDT.Routing
 {
     // Đường đi tìm được, ghép lại thành MỘT dãy điểm liên tục (đã tính cả các điểm uốn của từng đoạn đường).
     // Dùng để: vẽ đường đi, vẽ dần khi hiện đường, chạy xe mô phỏng, và biết mỗi trạm cách điểm xuất phát bao xa.

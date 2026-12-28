@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace TestMap.Routing
+namespace BusMap_LTDT.Routing
 {
     // Kết quả một lần tìm đường
     public class SearchResult

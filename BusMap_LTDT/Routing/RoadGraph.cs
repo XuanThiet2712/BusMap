@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
-namespace TestMap.Routing
+namespace BusMap_LTDT.Routing
 {
     // Một tọa độ (không phụ thuộc thư viện bản đồ)
     public struct LatLng

@@ -47,25 +47,30 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Forms\Form1.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\Form1.Designer.cs">
+    <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\PercenBar.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Forms\PoiForm.cs">
+    <Compile Include="Form1.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\PercentBar.cs">
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="Forms\PoiForm.Designer.cs">
       <DependentUpon>PoiForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\PoiForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\UiTheme.cs" />
     <Compile Include="Mapping\BlankMapProvider.cs" />
-    <Compile Include="Mapping\MapCanvas.cs" />
+    <Compile Include="Mapping\MapCanvas.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Routing\PathFinder.cs" />
     <Compile Include="Routing\Poi.cs" />
+    <Compile Include="Routing\RoadGraph.cs" />
+    <Compile Include="Routing\RoutePath.cs" />
     <Compile Include="Services\LocationService.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
