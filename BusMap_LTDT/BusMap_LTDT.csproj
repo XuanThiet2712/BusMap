@@ -72,6 +72,13 @@
     <Compile Include="Routing\RoadGraph.cs" />
     <Compile Include="Routing\RoutePath.cs" />
     <Compile Include="Services\LocationService.cs" />
+    <Compile Include="Forms\DijkstraTable.cs" />
+    <Compile Include="Forms\TableForm.Designer.cs">
+      <DependentUpon>TableForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\TableForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
