@@ -21,6 +21,7 @@ namespace BusMap_LTDT.Forms
         public PoiForm(HashSet<PoiKind> filter, Action<HashSet<PoiKind>> onFilter, Action<Poi, int> onAction)
         {
             InitializeComponent();
+            Shown += (sender, args) => UiTheme.Apply(this);
             this.onFilter = onFilter;
             this.onAction = onAction;
 

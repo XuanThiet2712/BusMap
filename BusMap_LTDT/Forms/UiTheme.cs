@@ -1,9 +1,14 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace BusMap_LTDT.Forms
 {
+    /// <summary>
+    /// Shared visual system for BUS MAP. Applies a restrained transportation-dashboard
+    /// palette without changing control layout, event handlers, or domain logic.
+    /// Compatible with .NET Framework 4.8 / C# 7.3.
+    /// </summary>
     internal static class UiTheme
     {
         internal static readonly Color Navy = Color.FromArgb(20, 34, 58);

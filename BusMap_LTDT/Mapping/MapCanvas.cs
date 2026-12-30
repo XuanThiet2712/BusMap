@@ -28,6 +28,7 @@ namespace BusMap_LTDT.Mapping
         public bool ShowSearch;                        // vẽ các đoạn đường thuật toán đã xét
         public bool ShowPath;                          // true thì vẽ tuyến đi
         public bool ShowStops = true;                  // bật/tắt trạm xe buýt
+        public bool ShowDirections = true;             // bật/tắt mũi tên hướng lưu thông trên các cạnh đường
         public int StartNode = -1, EndNode = -1;       // giao lộ điểm đi / đến
         public int StartStop = -1, EndStop = -1;       // trạm điểm đi / đến (-1 nếu chọn theo giao lộ)
         public List<int> RouteStops = new List<int>();         // các trạm nằm trên tuyến, theo thứ tự
@@ -147,6 +148,9 @@ namespace BusMap_LTDT.Mapping
             for (int c = minClass; c < 4; c++)
                 using (Pen pen = RoundPen(Color.White, RoadWidth[c] * scale))
                     DrawEdges(g, pen, RoadNet.EdgesByClass[c], view);
+
+            // Mũi tên chiều lưu thông chỉ là lớp hiển thị, không tác động cấu trúc đồ thị.
+            if (ShowDirections) DrawRoadDirections(g, view, scale);
 
             // 2. Các đoạn đường thuật toán đã xét (chỉ khi người dùng bật)
             if (ShowSearch && LastResult != null)
@@ -929,6 +933,47 @@ namespace BusMap_LTDT.Mapping
             }
         }
 
+        private void DrawRoadDirections(Graphics g, RectLatLng view, float scale)
+        {
+            if (RoadNet == null || Zoom < 14) return;
+            int shown = 0;
+            using (var oneWay = new Pen(Color.FromArgb(45, 91, 145), Math.Max(1.3f, 1.7f * scale)))
+            using (var twoWay = new Pen(Color.FromArgb(71, 85, 105), Math.Max(1.2f, 1.5f * scale)))
+            {
+                oneWay.EndCap = LineCap.ArrowAnchor;
+                twoWay.EndCap = LineCap.ArrowAnchor;
+                oneWay.LineJoin = LineJoin.Round;
+                twoWay.LineJoin = LineJoin.Round;
+                for (int i = 0; i < RoadNet.Edges.Count && shown < 650; i++)
+                {
+                    RoadEdge edge = RoadNet.Edges[i];
+                    if (!EdgeInView(edge, view) || RoadNet.IsBlocked(i)) continue;
+                    List<PointF> pts = EdgePoints(i);
+                    if (pts == null || pts.Count < 2) continue;
+                    PointF mid = MidOfPolyline(pts);
+                    PointF before = pts[0], after = pts[pts.Count - 1];
+                    // Lấy hướng tiếp tuyến gần giữa đoạn để mũi tên nằm đúng theo đường cong.
+                    int midIndex = Math.Max(1, Math.Min(pts.Count - 1, pts.Count / 2));
+                    before = pts[midIndex - 1]; after = pts[midIndex];
+                    float dx = after.X - before.X, dy = after.Y - before.Y;
+                    float len = (float)Math.Sqrt(dx * dx + dy * dy);
+                    if (len < 1f) continue;
+                    dx /= len; dy /= len;
+                    float half = edge.OneWay ? 0f : 5f;
+                    PointF a = new PointF(mid.X - dy * half - dx * 8f, mid.Y + dx * half - dy * 8f);
+                    PointF b = new PointF(mid.X - dy * half + dx * 8f, mid.Y + dx * half + dy * 8f);
+                    g.DrawLine(edge.OneWay ? oneWay : twoWay, a, b);
+                    if (!edge.OneWay)
+                    {
+                        PointF c = new PointF(mid.X + dy * half + dx * 8f, mid.Y - dx * half + dy * 8f);
+                        PointF d = new PointF(mid.X + dy * half - dx * 8f, mid.Y - dx * half - dy * 8f);
+                        g.DrawLine(twoWay, c, d);
+                    }
+                    shown++;
+                }
+            }
+        }
+
         private void DrawWeights(Graphics g, RectLatLng view)
         {
             if ((!ShowWeights && !ShowNodes) || RoadNet == null) return;
@@ -974,7 +1019,7 @@ namespace BusMap_LTDT.Mapping
                     RoadEdge e = RoadNet.Edges[ei];
                     List<PointF> pts = EdgePoints(ei);
                     PointF mid = MidOfPolyline(pts);
-                    string text = e.Length.ToString("0") + " m" + (e.OneWay ? " ▸" : "");
+                    string text = e.OneWay ? "→ " + e.Length.ToString("0") + " m" : "↔ " + e.Length.ToString("0") + " m";
                     SizeF ts = g.MeasureString(text, SmallFont, 10000, Fmt);
                     var rc = new RectangleF(mid.X - ts.Width / 2 - 4, mid.Y - ts.Height / 2 - 1, ts.Width + 8, ts.Height + 2);
                     if (Collides(rc, used)) continue;
