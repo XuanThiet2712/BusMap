@@ -46,6 +46,7 @@ namespace BusMap_LTDT
             btnLoadLines.Visible = btnLoadPoi.Visible = btnReload.Visible = full;
             btnPoiFilter.Visible = chkPoi.Visible = chkBuses.Visible = full;
             btnLocate.Visible = full;
+            pnlTabs.Visible = full;      // bản demo đã có thanh menu phía trên, bỏ hàng nút này để danh sách gợi ý có chỗ hiển thị
 
             if (!(full && driver) && mode == Mode.Driver) SetMode(Mode.Bus);
         }

@@ -883,7 +883,7 @@ namespace BusMap_LTDT
             this.lblItinMsg.AutoSize = false;
             this.lblItinMsg.Name = "lblItinMsg";
             this.lblItinMsg.Padding = new System.Windows.Forms.Padding(16, 8, 16, 0);
-            this.lblItinMsg.Size = new System.Drawing.Size(400, 50);
+            this.lblItinMsg.Size = new System.Drawing.Size(400, 40);
             this.lblItinMsg.TabIndex = 2;
             this.lblItinMsg.Text = "Chọn điểm đi và điểm đến (bấm vào trạm trên bản đồ) để xem các cách đi bằng xe buýt.";
             // 

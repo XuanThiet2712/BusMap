@@ -125,6 +125,7 @@ namespace BusMap_LTDT
             InitializeComponent();
             Shown += (sender, args) => UiTheme.Apply(this);      // áp dụng hệ thống giao diện dùng chung
             Resize += Form1_ResponsiveLayout;
+            BuildExtraButtons();
 
             // Bản demo học thuật: mở thẳng vào chế độ quản lý, không cần tài khoản.
             adminLoggedIn = true;
@@ -213,6 +214,58 @@ namespace BusMap_LTDT
                 flowTop.Padding = new Padding(width < 1200 ? 8 : 14, 6, 8, 0);
             }
             if (pnlPlan != null) pnlPlan.Height = width < 1200 ? 184 : 192;
+        }
+
+        private StepsForm stepsForm;
+        private Button btnSteps, btnRealMap;
+
+        // Hai nút thêm: "Xem chi tiết cách đi" (mở cửa sổ riêng) và nút nhỏ tải bản đồ thật
+        private void BuildExtraButtons()
+        {
+            // Cửa sổ chi tiết cách đi: chuyển bảng pnlSteps ra khỏi tab Gợi ý xe
+            stepsForm = new StepsForm(pnlSteps);
+            pnlSteps.Height = 200;
+
+            btnSteps = new Button();
+            btnSteps.Text = "Xem chi tiết cách đi";
+            btnSteps.Dock = DockStyle.Bottom;
+            btnSteps.Height = 34;
+            btnSteps.FlatStyle = FlatStyle.Flat;
+            btnSteps.FlatAppearance.BorderSize = 0;
+            btnSteps.BackColor = Color.FromArgb(37, 99, 235);
+            btnSteps.ForeColor = Color.White;
+            btnSteps.Cursor = Cursors.Hand;
+            btnSteps.Click += (sender, args) => stepsForm.ShowNear(this);
+            pnlBus.Controls.Add(btnSteps);
+
+            btnRealMap = new Button();
+            btnRealMap.Text = "\u2B07 Bản đồ thật";
+            btnRealMap.Size = new Size(112, 32);
+            btnRealMap.Margin = new Padding(0, 0, 8, 0);
+            btnRealMap.FlatStyle = FlatStyle.Flat;
+            btnRealMap.FlatAppearance.BorderSize = 0;
+            btnRealMap.BackColor = Color.FromArgb(71, 85, 105);
+            btnRealMap.ForeColor = Color.White;
+            btnRealMap.Cursor = Cursors.Hand;
+            btnRealMap.Click += btnRealMap_Click;
+            flowTop.Controls.Add(btnRealMap);
+            new ToolTip().SetToolTip(btnRealMap, "Tải toàn bộ đường, trạm và tuyến xe buýt thật từ OpenStreetMap (cần Internet)");
+        }
+
+        // Tải bản đồ thật theo yêu cầu: chuyển sang khu vực thực tế rồi tải đường + trạm + tuyến
+        private async void btnRealMap_Click(object sender, EventArgs e)
+        {
+            if (busy) return;
+            int idx = -1;
+            for (int i = 0; i < Areas.Length; i++) if (!Areas[i].Offline) { idx = i; break; }
+            if (idx < 0) return;
+            Area a = Areas[idx];
+            if (MessageBox.Show("Tải dữ liệu thật của " + a.Name + " từ OpenStreetMap?\n\n" +
+                                "Cần có Internet, có thể mất vài phút. Dữ liệu được lưu lại để lần sau dùng không cần tải.",
+                                Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            cboArea.SelectedIndex = idx;
+            await LoadArea(idx, true);
+            if (graph != null && !busy && cboArea.SelectedIndex == idx) await DownloadLines(a);
         }
 
         // Cấu hình bản đồ (thư viện GMap không cấu hình được trong Designer nên để ở code)
@@ -483,6 +536,7 @@ namespace BusMap_LTDT
             cboRides.Enabled = !value;
             btnReload.Enabled = !value;
             btnLoadPoi.Enabled = !value;
+            if (btnRealMap != null) btnRealMap.Enabled = !value;
             btnLocate.Enabled = !value;
             btnLoadLines.Enabled = !value;
             btnRun.Enabled = !value;
