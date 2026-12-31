@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using TestMap.Routing;
+using BusMap_LTDT.Routing;
 
-namespace TestMap.Forms
+namespace BusMap_LTDT.Forms
 {
     // Những gì màn hình quản trị cần từ cửa sổ chính (bản đồ, dữ liệu đang mở...).
     // Tách bằng interface để AdminForm không phụ thuộc vào Form1.

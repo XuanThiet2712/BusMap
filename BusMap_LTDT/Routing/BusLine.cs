@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 
-namespace TestMap.Routing
+namespace BusMap_LTDT.Routing
 {
     // Một tuyến xe buýt theo MỘT chiều: danh sách trạm theo thứ tự + đường xe chạy qua các trạm đó.
     // (Tuyến 2 chiều là 2 BusLine cùng Ref, giống cách OpenStreetMap lưu.)

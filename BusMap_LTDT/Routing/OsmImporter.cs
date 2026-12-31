@@ -6,7 +6,7 @@ using System.Net;
 using System.Text;
 using System.Xml.Linq;
 
-namespace TestMap.Routing
+namespace BusMap_LTDT.Routing
 {
     // Tải đường và trạm xe buýt của MỘT KHU VỰC NHỎ từ OpenStreetMap (qua Overpass API),
     // đổi thành 3 file trong thư mục xuất:

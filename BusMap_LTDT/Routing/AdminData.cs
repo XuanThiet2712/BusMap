@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace TestMap.Routing
+namespace BusMap_LTDT.Routing
 {
     // Thao tác chỉnh sửa trạm / tuyến của admin, và lưu / nạp dữ liệu admin.
     // Admin làm việc trên BẢN SAO danh sách trạm và tuyến; chỉ khi bấm lưu mới ghi ra file.

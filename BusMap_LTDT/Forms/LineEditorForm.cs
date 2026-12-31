@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-using TestMap.Routing;
+using BusMap_LTDT.Routing;
 
-namespace TestMap.Forms
+namespace BusMap_LTDT.Forms
 {
     // Thêm / sửa một tuyến xe: số tuyến, giá vé, tần suất, màu và danh sách trạm theo thứ tự.
     // Giao diện nằm trong LineEditorForm.Designer.cs (mở bằng Visual Studio để chỉnh).
@@ -21,6 +21,7 @@ namespace TestMap.Forms
         public LineEditorForm(List<BusStop> stops, BusLine line, bool isNew)
         {
             InitializeComponent();
+            Shown += (sender, args) => UiTheme.Apply(this);
             this.stops = stops;
             this.line = line;
             order = new List<int>(line.Stops);

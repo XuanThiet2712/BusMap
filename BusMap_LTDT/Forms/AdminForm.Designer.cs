@@ -1,4 +1,4 @@
-namespace TestMap.Forms
+namespace BusMap_LTDT.Forms
 {
     partial class AdminForm
     {

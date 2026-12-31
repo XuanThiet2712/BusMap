@@ -6,7 +6,7 @@ using System.IO;
 using System.Text;
 using System.Xml.Linq;
 
-namespace TestMap.Routing
+namespace BusMap_LTDT.Routing
 {
     // Nạp / tạo / tải các tuyến xe buýt.
     //   - Tuyến THẬT: lấy từ các "relation route=bus" của OpenStreetMap, lưu vào routes.csv.

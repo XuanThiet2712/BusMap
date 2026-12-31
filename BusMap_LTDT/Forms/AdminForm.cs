@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Windows.Forms;
-using TestMap.Routing;
-using TestMap.Services;
+using BusMap_LTDT.Routing;
+using BusMap_LTDT.Services;
 
-namespace TestMap.Forms
+namespace BusMap_LTDT.Forms
 {
     // Màn hình quản trị: thêm / sửa / xóa trạm và tuyến xe, lưu dữ liệu, đổi mật khẩu.
     // Giao diện nằm trong AdminForm.Designer.cs (mở bằng Visual Studio để kéo thả chỉnh sửa).
@@ -20,10 +20,16 @@ namespace TestMap.Forms
         private readonly Dictionary<BusLine, BusLine> origin = new Dictionary<BusLine, BusLine>();   // bản sao -> tuyến gốc ở cửa sổ chính
         private bool dirty;
         private bool loading;
+        private List<int> mapPickedLineStops;
 
         public AdminForm(IAdminHost host)
         {
             InitializeComponent();
+            Shown += (sender, args) => UiTheme.Apply(this);
+            Text = "QUẢN LÝ TUYẾN VÀ TRẠM XE BUÝT";
+            grpAccount.Visible = false;
+            btnDownload.Visible = false;
+            lblLineHint.Text = "Chọn Thêm tuyến rồi click lần lượt các trạm trên bản đồ chính theo thứ tự tuyến chạy. Bấm Esc để kết thúc chọn trạm.";
             this.host = host;
             host.DataReloaded += Host_DataReloaded;
             FormClosing += AdminForm_FormClosing;
@@ -231,10 +237,76 @@ namespace TestMap.Forms
             if (e.RowIndex >= 0) btnLineEdit_Click(sender, e);
         }
 
+        // Tạo tuyến bằng cách click lần lượt các trạm ngay trên bản đồ chính.
         private void btnLineAdd_Click(object sender, EventArgs e)
         {
             if (stops.Count < 2) { SetStatus("Cần có ít nhất 2 trạm trước khi thêm tuyến."); return; }
-            var line = new BusLine { Fare = 7000, HeadwayMin = 10 };
+            mapPickedLineStops = new List<int>();
+            PickNextLineStop();
+        }
+
+        private void PickNextLineStop()
+        {
+            Hide();
+            int number = mapPickedLineStops.Count + 1;
+            host.RequestMapPick("TẠO TUYẾN: click vào trạm thứ " + number + " trên bản đồ. Nhấn Esc để kết thúc.",
+                (lat, lng) =>
+                {
+                    int nearest = NearestStop(lat, lng);
+                    double distance = StopDistanceMeters(lat, lng, stops[nearest].RawLat, stops[nearest].RawLng);
+                    Show(); Activate();
+                    if (distance > 180)
+                    {
+                        MessageBox.Show(this, "Hãy click gần biểu tượng một trạm xe buýt có sẵn. Trạm gần nhất cách " + Math.Round(distance) + " m.",
+                            "Chọn trạm", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        PickNextLineStop();
+                        return;
+                    }
+                    if (mapPickedLineStops.Count == 0 || mapPickedLineStops[mapPickedLineStops.Count - 1] != nearest)
+                    {
+                        if (!mapPickedLineStops.Contains(nearest)) mapPickedLineStops.Add(nearest);
+                        else MessageBox.Show(this, "Trạm này đã có trong tuyến. Hãy chọn trạm khác.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    SetStatus("Đã chọn " + mapPickedLineStops.Count + " trạm: " + string.Join(" → ", mapPickedLineStops.ConvertAll(i => stops[i].Name)));
+                    if (MessageBox.Show(this, "Đã chọn " + mapPickedLineStops.Count + " trạm. Bạn muốn chọn thêm trạm không?", "Tạo tuyến trên bản đồ",
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                        PickNextLineStop();
+                    else FinishMapLineAdd();
+                },
+                () =>
+                {
+                    Show(); Activate();
+                    if (mapPickedLineStops != null && mapPickedLineStops.Count >= 2) FinishMapLineAdd();
+                    else { mapPickedLineStops = null; SetStatus("Đã hủy tạo tuyến. Cần chọn ít nhất 2 trạm."); }
+                });
+        }
+
+        private int NearestStop(double lat, double lng)
+        {
+            int best = 0; double bestDistance = double.MaxValue;
+            for (int i = 0; i < stops.Count; i++)
+            {
+                double d = StopDistanceMeters(lat, lng, stops[i].RawLat, stops[i].RawLng);
+                if (d < bestDistance) { bestDistance = d; best = i; }
+            }
+            return best;
+        }
+
+        private static double StopDistanceMeters(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double r = 6371000.0;
+            double a1 = lat1 * Math.PI / 180.0, a2 = lat2 * Math.PI / 180.0;
+            double dLat = (lat2 - lat1) * Math.PI / 180.0, dLon = (lon2 - lon1) * Math.PI / 180.0;
+            double h = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) + Math.Cos(a1) * Math.Cos(a2) * Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+            return 2 * r * Math.Asin(Math.Min(1.0, Math.Sqrt(h)));
+        }
+
+        private void FinishMapLineAdd()
+        {
+            if (mapPickedLineStops == null) return;
+            if (mapPickedLineStops.Count < 2) { mapPickedLineStops = null; SetStatus("Tuyến cần ít nhất 2 trạm."); return; }
+            var line = new BusLine { Fare = 7000, HeadwayMin = 10, Stops = new List<int>(mapPickedLineStops) };
+            mapPickedLineStops = null;
             using (var dlg = new LineEditorForm(stops, line, true))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;

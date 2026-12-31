@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace TestMap.Forms
+namespace BusMap_LTDT.Forms
 {
     // Thêm / sửa tên một trạm xe buýt
     public partial class StopEditorForm : Form
@@ -13,6 +13,7 @@ namespace TestMap.Forms
         public StopEditorForm(bool isNew, string name, double lat, double lng, double snapMeters)
         {
             InitializeComponent();
+            Shown += (sender, args) => UiTheme.Apply(this);
             Text = isNew ? "Thêm trạm xe buýt" : "Sửa trạm xe buýt";
             txtName.Text = name;
             if (snapMeters < 0)

@@ -3,7 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace TestMap.Services
+namespace BusMap_LTDT.Services
 {
     // Đăng nhập quản trị. Mật khẩu lưu dạng băm (PBKDF2 + muối ngẫu nhiên) trong Data/admin.cfg.
     // Chưa có file thì dùng tài khoản mặc định admin / admin123 (nên đổi ngay trong màn hình quản trị).
