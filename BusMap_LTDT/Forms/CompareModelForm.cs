@@ -18,11 +18,13 @@ namespace BusMap_LTDT.Forms
             Shown += (sender, args) => UiTheme.Apply(this);
             var ordered = (models ?? new List<ModelData>()).OrderBy(m => m.TotalSeconds).Take(2).ToList();
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(14) };
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 84));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Controls.Add(root);
             string compareText = ordered.Count >= 2
-                ? "\r\nPhương án A nhanh hơn B khoảng " + Math.Round((ordered[1].TotalSeconds - ordered[0].TotalSeconds) / 60.0, 1) + " phút."
+                ? (ordered[1].TotalSeconds - ordered[0].TotalSeconds < 30
+                    ? "\r\nHai phương án có thời gian gần như bằng nhau."
+                    : "\r\nPhương án A nhanh hơn B khoảng " + Math.Round((ordered[1].TotalSeconds - ordered[0].TotalSeconds) / 60.0, 1) + " phút.")
                 : "\r\nChưa có đủ hai phương án để tính mức chênh lệch.";
             var intro = new Label { Dock = DockStyle.Fill, Text = "SO SÁNH LỘ TRÌNH XE BUÝT\r\nCột trái là phương án có tổng thời gian thấp hơn; cột phải là phương án thay thế." + compareText,
                 Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = Color.FromArgb(15, 23, 42), BackColor = Color.White, Padding = new Padding(16), TextAlign = ContentAlignment.MiddleLeft };
@@ -41,7 +43,7 @@ namespace BusMap_LTDT.Forms
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Color.White };
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
             panel.Controls.Add(layout);
             var title = new Label { Dock = DockStyle.Fill, Text = heading, Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = accent, TextAlign = ContentAlignment.MiddleLeft };
             layout.Controls.Add(title, 0, 0);
@@ -51,7 +53,7 @@ namespace BusMap_LTDT.Forms
                 layout.Controls.Add(new Label { Dock = DockStyle.Fill, Text = "Chỉ có một cách đi hợp lệ với điều kiện hiện tại.", Font = new Font("Segoe UI", 9), ForeColor = Color.DimGray, TextAlign = ContentAlignment.MiddleCenter }, 0, 2);
                 return;
             }
-            var canvas = new ModelCanvas { Dock = DockStyle.Fill, Data = data, Step = data.Legs.Count, ShowWeights = true, Margin = new Padding(0) };
+            var canvas = new ModelCanvas { Dock = DockStyle.Fill, Data = data, Step = data.Legs.Count, ShowWeights = true, Compact = true, Margin = new Padding(0) };
             layout.Controls.Add(canvas, 0, 1);
             int rides = 0, walks = 0; double walkSeconds = 0, waitSeconds = 0, rideSeconds = 0;
             foreach (ModelLeg leg in data.Legs)
@@ -63,8 +65,7 @@ namespace BusMap_LTDT.Forms
             var summary = new Label { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9.5f), ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(8), BackColor = Color.FromArgb(248, 250, 252) };
             summary.Text = "TỔNG THỜI GIAN: " + Math.Round(data.TotalSeconds / 60.0, 1) + " phút\r\n" +
                 "Số chặng xe: " + rides + "  |  Chặng đi bộ: " + walks + "\r\n" +
-                "Chờ xe: " + Math.Round(waitSeconds / 60.0, 1) + " phút  |  Đi xe: " + Math.Round(rideSeconds / 60.0, 1) + " phút  |  Đi bộ: " + Math.Round(walkSeconds / 60.0, 1) + " phút\r\n" +
-                "Tổng = chờ + đi xe + đi bộ + thời gian dừng trạm.";
+                "Chờ xe: " + Math.Round(waitSeconds / 60.0, 1) + " phút  |  Đi xe: " + Math.Round(rideSeconds / 60.0, 1) + " phút  |  Đi bộ: " + Math.Round(walkSeconds / 60.0, 1) + " phút";
             layout.Controls.Add(summary, 0, 2);
         }
     }

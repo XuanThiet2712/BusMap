@@ -12,6 +12,8 @@ namespace BusMap_LTDT.Forms
         public ModelData Data;
         public int Step;                    // đã hoàn thành bao nhiêu bước của cách đi (Legs.Count = xong hết)
         public bool ShowWeights = true;
+        public bool Compact;                // dạng gọn (cửa sổ so sánh): chỉ vẽ cách đi, ẩn các trạm/cạnh khác
+        private HashSet<int> pathNodes, keyNodes;
 
         private static readonly Font NameFont = new Font("Segoe UI", 8.5f, FontStyle.Bold);
         private static readonly Font SmallFont = new Font("Segoe UI", 8f);
@@ -39,6 +41,7 @@ namespace BusMap_LTDT.Forms
                 return;
             }
 
+            PrepareCompact();
             PointF[] pos = Project();
             var used = new List<RectangleF>();
 
@@ -46,7 +49,7 @@ namespace BusMap_LTDT.Forms
             g.DrawString(Data.Title, TitleFont, new SolidBrush(Ink), 14, 10);
             double sum = 0;
             for (int i = 0; i < Step && i < Data.Legs.Count; i++) sum += Data.Legs[i].Seconds;
-            string total = "Tổng trọng số đã cộng: " + (int)Math.Round(sum) + " giây";
+            string total = Compact ? "Tổng: " + (int)Math.Round(sum) + " s" : "Tổng trọng số đã cộng: " + (int)Math.Round(sum) + " giây";
             SizeF ts = g.MeasureString(total, NameFont);
             var tb = new RectangleF(Width - ts.Width - 30, 8, ts.Width + 18, ts.Height + 8);
             using (GraphicsPath tp = Round(tb, 8))
@@ -55,18 +58,19 @@ namespace BusMap_LTDT.Forms
             g.DrawString(total, NameFont, new SolidBrush(Color.FromArgb(146, 64, 14)), tb.X + 9, tb.Y + 4);
 
             // 1) các cạnh không thuộc cách đi (nền mờ), 2) các cạnh thuộc cách đi
-            foreach (ModelEdge ed in Data.Edges) if (ed.PathLeg < 0) DrawEdge(g, ed, pos, used, false);
+            if (!Compact)
+                foreach (ModelEdge ed in Data.Edges) if (ed.PathLeg < 0) DrawEdge(g, ed, pos, used, false);
             foreach (ModelEdge ed in Data.Edges) if (ed.PathLeg >= 0) DrawEdge(g, ed, pos, used, true);
 
             // đỉnh
-            for (int i = 0; i < Data.Nodes.Count; i++) DrawNode(g, i, pos[i]);
+            for (int i = 0; i < Data.Nodes.Count; i++) if (!Compact || pathNodes.Contains(i)) DrawNode(g, i, pos[i]);
 
             // thẻ "chờ xe" ở trạm lên xe
             for (int li = 0; li < Data.Legs.Count && li < Step; li++)
             {
                 ModelLeg l = Data.Legs[li];
                 if (l.Kind != "wait" || l.Node < 0) continue;
-                string t = "chờ ~" + Math.Max(1, (int)Math.Round(l.Seconds / 60.0)) + " phút (" + (int)l.Seconds + " s)";
+                string t = Compact ? "chờ ~" + Math.Max(1, (int)Math.Round(l.Seconds / 60.0)) + " phút" : "chờ ~" + Math.Max(1, (int)Math.Round(l.Seconds / 60.0)) + " phút (" + (int)l.Seconds + " s)";
                 SizeF s = g.MeasureString(t, SmallFont);
                 PointF p = pos[l.Node];
                 var r = new RectangleF(p.X - s.Width / 2 - 6, p.Y - 44, s.Width + 12, s.Height + 4);
@@ -84,26 +88,62 @@ namespace BusMap_LTDT.Forms
                 for (int i = 0; i < Data.Nodes.Count; i++)
                 {
                     ModelNode n = Data.Nodes[i];
+                    if (Compact && !keyNodes.Contains(i)) continue;      // dạng gọn: chỉ ghi tên đầu, cuối, chỗ lên/xuống/đổi tuyến
                     bool important = n.Start || n.End || n.Transfer || onPath.Contains(i);
                     if ((pass == 0) != important) continue;
-                    DrawName(g, n.Name, pos[i], used, important);
+                    DrawName(g, Compact ? Shorten(n.Name) : n.Name, pos[i], used, important);
                 }
 
             DrawLegend(g);
+        }
+
+        // Dạng gọn: xác định các đỉnh nằm trên cách đi và các đỉnh "quan trọng" cần ghi tên
+        private void PrepareCompact()
+        {
+            pathNodes = new HashSet<int>(); keyNodes = new HashSet<int>();
+            var legOf = new Dictionary<int, HashSet<int>>();
+            foreach (ModelEdge ed in Data.Edges)
+            {
+                if (ed.PathLeg < 0) continue;
+                pathNodes.Add(ed.A); pathNodes.Add(ed.B);
+                foreach (int v in new[] { ed.A, ed.B })
+                {
+                    HashSet<int> set;
+                    if (!legOf.TryGetValue(v, out set)) legOf[v] = set = new HashSet<int>();
+                    set.Add(ed.PathLeg);
+                }
+            }
+            for (int i = 0; i < Data.Nodes.Count; i++)
+            {
+                ModelNode n = Data.Nodes[i];
+                if (n.Start || n.End || n.Transfer) { keyNodes.Add(i); continue; }
+                HashSet<int> set;
+                if (legOf.TryGetValue(i, out set) && set.Count > 1) keyNodes.Add(i);      // chỗ đổi chặng (lên/xuống xe)
+            }
+        }
+
+        private static string Shorten(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            int k = s.IndexOf(" (gần ", StringComparison.Ordinal);
+            if (k > 0) s = s.Substring(0, k);
+            return s.Length > 26 ? s.Substring(0, 25) + "…" : s;
         }
 
         // Chiếu kinh độ / vĩ độ lên khung vẽ, giữ đúng tỉ lệ
         private PointF[] Project()
         {
             double minLat = double.MaxValue, maxLat = double.MinValue, minLng = double.MaxValue, maxLng = double.MinValue;
-            foreach (ModelNode n in Data.Nodes)
+            for (int ni = 0; ni < Data.Nodes.Count; ni++)
             {
+                ModelNode n = Data.Nodes[ni];
+                if (Compact && !pathNodes.Contains(ni)) continue;
                 minLat = Math.Min(minLat, n.Lat); maxLat = Math.Max(maxLat, n.Lat);
                 minLng = Math.Min(minLng, n.Lng); maxLng = Math.Max(maxLng, n.Lng);
             }
             double kx = Math.Cos((minLat + maxLat) / 2 * Math.PI / 180);
             double w = Math.Max(1e-9, (maxLng - minLng) * kx), h = Math.Max(1e-9, maxLat - minLat);
-            float mx = 90, top = 70, bottom = 60;
+            float mx = Compact ? 110 : 90, top = Compact ? 80 : 70, bottom = Compact ? 50 : 60;
             double aw = Math.Max(50, Width - 2 * mx), ah = Math.Max(50, Height - top - bottom);
             double scale = Math.Min(aw / w, ah / h);
             double ox = mx + (aw - w * scale) / 2, oy = top + (ah - h * scale) / 2;
@@ -191,7 +231,7 @@ namespace BusMap_LTDT.Forms
         private void DrawNode(Graphics g, int i, PointF p)
         {
             ModelNode n = Data.Nodes[i];
-            float r = (n.Start || n.End) ? 13f : 8f;
+            float r = (n.Start || n.End) ? 13f : (Compact ? 6f : 8f);
             if (n.Transfer && !(n.Start || n.End))
                 using (var ring = new Pen(Color.FromArgb(100, 116, 139), 2f)) g.DrawEllipse(ring, p.X - r - 4, p.Y - r - 4, 2 * (r + 4), 2 * (r + 4));
             Color fill = n.Start ? Color.FromArgb(22, 163, 74) : (n.End ? Color.FromArgb(220, 38, 38) : Color.White);
@@ -228,10 +268,10 @@ namespace BusMap_LTDT.Forms
 
         private void DrawLegend(Graphics g)
         {
-            float y = Height - 34;
+            float y = Height - (Compact ? 28 : 34);
             using (var f = new SolidBrush(Color.FromArgb(100, 116, 139)))
             {
-                g.DrawString("Vòng tròn = trạm (đỉnh)    Đường màu = tuyến xe (cạnh)    Nét đứt = đi bộ    Vòng đôi = chỗ đổi tuyến    Số trên đường = trọng số = thời gian (giây)", SmallFont, f, 14, y);
+                g.DrawString(Compact ? "Nét đứt = đi bộ    Vòng đôi = đổi tuyến    Số trên đường = giây" : "Vòng tròn = trạm (đỉnh)    Đường màu = tuyến xe (cạnh)    Nét đứt = đi bộ    Vòng đôi = chỗ đổi tuyến    Số trên đường = trọng số = thời gian (giây)", SmallFont, f, 14, y);
             }
         }
 
