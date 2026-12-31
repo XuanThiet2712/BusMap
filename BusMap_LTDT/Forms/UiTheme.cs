@@ -34,7 +34,7 @@ namespace BusMap_LTDT.Forms
             form.Font = BodyFont;
             form.BackColor = Canvas;
             form.ForeColor = Ink;
-            form.AutoScaleMode = AutoScaleMode.Font;
+            form.AutoScaleMode = AutoScaleMode.None;   // tránh tự phóng to điều khiển làm tràn khỏi bảng bên
             form.StartPosition = form.StartPosition == FormStartPosition.WindowsDefaultLocation ? FormStartPosition.CenterParent : form.StartPosition;
             ApplyChildren(form);
         }

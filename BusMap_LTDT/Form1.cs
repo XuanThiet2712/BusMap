@@ -128,7 +128,7 @@ namespace BusMap_LTDT
 
             // Bản demo học thuật: mở thẳng vào chế độ quản lý, không cần tài khoản.
             adminLoggedIn = true;
-            btnAdmin.Visible = true;
+            btnAdmin.Visible = false;
             btnAdmin.Text = "Quản lý tuyến / trạm";
             chkDemo.Visible = false;
             btnAccount.Visible = false;
@@ -204,13 +204,13 @@ namespace BusMap_LTDT
         {
             if (pnlSide == null || pnlTop == null) return;
             int width = ClientSize.Width;
-            int sideWidth = width < 1200 ? 330 : (width < 1600 ? 360 : 420);
-            pnlSide.Width = Math.Max(310, Math.Min(sideWidth, width / 3));
-            pnlTop.Height = width < 1100 ? 104 : 96;
+            // Các điều khiển trong bảng bên được thiết kế cho bề rộng 400 nên không thu hẹp dưới mức này.
+            pnlSide.Width = width < 1600 ? 400 : 420;
+            pnlTop.Height = width < 1250 ? 130 : 96;
             if (flowTop != null)
             {
                 flowTop.Height = pnlTop.Height - 38;
-                flowTop.Padding = new Padding(width < 1200 ? 8 : 14, 5, 8, 0);
+                flowTop.Padding = new Padding(width < 1200 ? 8 : 14, 6, 8, 0);
             }
             if (pnlPlan != null) pnlPlan.Height = width < 1200 ? 184 : 192;
         }

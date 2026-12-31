@@ -38,7 +38,8 @@ namespace BusMap_LTDT
             // nhóm tài khoản
             btnAccount.Visible = lblAccount.Visible = full;
             // Trong bản demo học thuật, quản lý dữ liệu luôn mở được mà không cần đăng nhập.
-            btnAdmin.Visible = demoMode || (full && admin);
+            btnAdmin.Visible = full && admin;          // bản demo đã có mục QUẢN LÝ trên thanh menu
+            btnCompare.Visible = btnSim.Visible = full;  // bản demo dùng mục trên thanh menu
             btnTabDriver.Visible = full && driver;
             cboFav.Visible = btnFavAdd.Visible = full && passenger;
             // nhóm dữ liệu / địa điểm / định vị

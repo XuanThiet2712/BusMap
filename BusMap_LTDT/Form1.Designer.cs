@@ -215,7 +215,6 @@ namespace BusMap_LTDT
             this.flowTop.Size = new System.Drawing.Size(1340, 84);
             this.flowTop.TabIndex = 0;
             this.flowTop.WrapContents = true;
-            this.flowTop.SetFlowBreak(this.btnReload, true);
             // 
             // chkDemo
             // 
@@ -268,7 +267,7 @@ namespace BusMap_LTDT
             this.chkStops.Name = "chkStops";
             this.chkStops.Size = new System.Drawing.Size(81, 19);
             this.chkStops.TabIndex = 2;
-            this.chkStops.Text = "Hiện trạm";
+            this.chkStops.Text = "Trạm";
             this.chkStops.CheckedChanged += new System.EventHandler(this.chkStops_CheckedChanged);
             // 
             // chkLines
@@ -282,7 +281,7 @@ namespace BusMap_LTDT
             this.chkLines.Name = "chkLines";
             this.chkLines.Size = new System.Drawing.Size(84, 19);
             this.chkLines.TabIndex = 3;
-            this.chkLines.Text = "Hiện tuyến";
+            this.chkLines.Text = "Tuyến";
             this.chkLines.CheckedChanged += new System.EventHandler(this.chkView_CheckedChanged);
             // 
             // chkBuses
@@ -322,7 +321,7 @@ namespace BusMap_LTDT
             this.chkSearch.Name = "chkSearch";
             this.chkSearch.Size = new System.Drawing.Size(109, 19);
             this.chkSearch.TabIndex = 5;
-            this.chkSearch.Text = "Xem thuật toán";
+            this.chkSearch.Text = "Thuật toán";
             // 
             // btnCompare
             // 
@@ -473,7 +472,7 @@ namespace BusMap_LTDT
             this.chkNodes.Name = "chkNodes";
             this.chkNodes.Size = new System.Drawing.Size(80, 19);
             this.chkNodes.TabIndex = 10;
-            this.chkNodes.Text = "Hiện đỉnh";
+            this.chkNodes.Text = "Đỉnh";
             this.chkNodes.CheckedChanged += new System.EventHandler(this.chkNodes_CheckedChanged);
             // 
             // chkWeights
@@ -485,7 +484,7 @@ namespace BusMap_LTDT
             this.chkWeights.Name = "chkWeights";
             this.chkWeights.Size = new System.Drawing.Size(100, 19);
             this.chkWeights.TabIndex = 11;
-            this.chkWeights.Text = "Hiện trọng số";
+            this.chkWeights.Text = "Trọng số";
             this.chkWeights.CheckedChanged += new System.EventHandler(this.chkWeights_CheckedChanged);
             // 
             // chkDirections
@@ -499,7 +498,7 @@ namespace BusMap_LTDT
             this.chkDirections.Name = "chkDirections";
             this.chkDirections.Size = new System.Drawing.Size(112, 19);
             this.chkDirections.TabIndex = 15;
-            this.chkDirections.Text = "Hiện hướng đi";
+            this.chkDirections.Text = "Hướng đi";
             this.chkDirections.CheckedChanged += new System.EventHandler(this.chkDirections_CheckedChanged);
             // 
             // chkNames
@@ -513,7 +512,7 @@ namespace BusMap_LTDT
             this.chkNames.Name = "chkNames";
             this.chkNames.Size = new System.Drawing.Size(150, 19);
             this.chkNames.TabIndex = 12;
-            this.chkNames.Text = "Hiện tên địa điểm cụ thể";
+            this.chkNames.Text = "Tên địa điểm";
             this.chkNames.CheckedChanged += new System.EventHandler(this.chkNames_CheckedChanged);
             // 
             // btnAdmin
