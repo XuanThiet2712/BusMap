@@ -7,8 +7,8 @@ using BusMap_LTDT.Services;
 
 namespace BusMap_LTDT
 {
-    // Phần Form1 lo: (1) Bảng Dijkstra từng bước, (2) Chế độ demo tinh giản.
-    public partial class Form1
+    // Phần frmMain lo: (1) Bảng Dijkstra từng bước, (2) Chế độ demo tinh giản.
+    public partial class frmMain
     {
         private TableForm tableForm;
         private List<GraphModel> tableModels = new List<GraphModel>();

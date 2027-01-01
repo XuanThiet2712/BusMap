@@ -5,7 +5,7 @@ using BusMap_LTDT.Routing;
 namespace BusMap_LTDT.Forms
 {
     // Những gì màn hình quản trị cần từ cửa sổ chính (bản đồ, dữ liệu đang mở...).
-    // Tách bằng interface để AdminForm không phụ thuộc vào Form1.
+    // Tách bằng interface để AdminForm không phụ thuộc vào frmMain.
     public interface IAdminHost
     {
         RoadGraph Graph { get; }                 // mạng đường + trạm đang mở

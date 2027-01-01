@@ -17,7 +17,7 @@ using BusMap_LTDT.Services;
 
 namespace BusMap_LTDT
 {
-    // Giao diện nằm trong Form1.Designer.cs: mở Form1.cs ở chế độ [Design] để kéo thả / chỉnh bằng chuột.
+    // Giao diện nằm trong frmMain.Designer.cs: mở frmMain.cs ở chế độ [Design] để kéo thả / chỉnh bằng chuột.
     // File này chỉ chứa phần xử lý (logic).
     //
     // Cách dùng:
@@ -26,7 +26,7 @@ namespace BusMap_LTDT
     //   - Tab "Ngắn nhất": đường ngắn nhất theo đường bộ (Dijkstra / A*), kèm xe chạy thử dọc tuyến.
     //   - Tab "Các tuyến": danh sách các tuyến xe buýt, chọn một tuyến để xem lộ trình và xe đang chạy.
     //   - Chuột phải lên bản đồ: chọn trạm gần nhất. Phím Esc: xóa.
-    public partial class Form1 : Form, IAdminHost
+    public partial class frmMain : Form, IAdminHost
     {
         // ----- Các khu vực có thể chọn (hộp tọa độ gần đúng: nam, tây, bắc, đông). Muốn thêm khu vực thì thêm 1 dòng. -----
         private class Area
@@ -120,11 +120,11 @@ namespace BusMap_LTDT
         private Action pendingCancel;
         public event EventHandler DataReloaded;
 
-        public Form1()
+        public frmMain()
         {
             InitializeComponent();
             Shown += (sender, args) => UiTheme.Apply(this);      // áp dụng hệ thống giao diện dùng chung
-            Resize += Form1_ResponsiveLayout;
+            Resize += frmMain_ResponsiveLayout;
             BuildExtraButtons();
 
             // Bản demo học thuật: mở thẳng vào chế độ quản lý, không cần tài khoản.
@@ -201,7 +201,7 @@ namespace BusMap_LTDT
 
         // Co giãn vùng thông tin để bản đồ luôn giữ vai trò trung tâm.
         // Ở màn hình 1366x768, thanh bên hẹp hơn; màn hình rộng có thêm chỗ cho kết quả.
-        private void Form1_ResponsiveLayout(object sender, EventArgs e)
+        private void frmMain_ResponsiveLayout(object sender, EventArgs e)
         {
             if (pnlSide == null || pnlTop == null) return;
             int width = ClientSize.Width;
@@ -287,7 +287,7 @@ namespace BusMap_LTDT
         }
 
         // =====================================================================
-        //  SỰ KIỆN CỦA CÁC ĐIỀU KHIỂN (được nối trong Form1.Designer.cs)
+        //  SỰ KIỆN CỦA CÁC ĐIỀU KHIỂN (được nối trong frmMain.Designer.cs)
         // =====================================================================
         private void LiveTimer_Tick(object sender, EventArgs e)
         {
@@ -464,7 +464,7 @@ namespace BusMap_LTDT
         // =====================================================================
         //  TẢI DỮ LIỆU KHU VỰC
         // =====================================================================
-        private async void Form1_Shown(object sender, EventArgs e)
+        private async void frmMain_Shown(object sender, EventArgs e)
         {
             await LoadArea(cboArea.SelectedIndex, false);
         }
@@ -1165,7 +1165,7 @@ namespace BusMap_LTDT
             ApplyView();
         }
 
-        private void Form1_KeyDown(object sender, KeyEventArgs e)
+        private void frmMain_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape && pendingPick != null)
             {

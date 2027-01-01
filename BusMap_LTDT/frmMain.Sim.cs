@@ -11,8 +11,8 @@ using BusMap_LTDT.Routing;
 
 namespace BusMap_LTDT
 {
-    // Phần Form1 lo: bảng Mô phỏng (thuật toán từng bước, gợi ý xe buýt từng bước, chặn đường), lọc địa điểm, chụp ảnh bản đồ.
-    public partial class Form1 : ISimHost
+    // Phần frmMain lo: bảng Mô phỏng (thuật toán từng bước, gợi ý xe buýt từng bước, chặn đường), lọc địa điểm, chụp ảnh bản đồ.
+    public partial class frmMain : ISimHost
     {
         private SimForm simForm;
         private PoiForm poiForm;
@@ -513,8 +513,6 @@ namespace BusMap_LTDT
             var comparison = new CompareModelForm(BuildModels());
             comparison.Show(this);
         }
-
-        private void btnModel_Click(object sender, EventArgs e) { OpenModel(); }
 
         private List<ModelData> BuildModels()
         {

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace BusMap_LTDT
 {
     // Cửa sổ riêng hiển thị "Chi tiết cách đi". Bảng chi tiết (danh sách bước + nút Sao chép)
-    // vẫn do Form1 quản lý; form này chỉ là nơi chứa, đóng lại thì chỉ ẩn đi để giữ nguyên nội dung.
+    // vẫn do frmMain quản lý; form này chỉ là nơi chứa, đóng lại thì chỉ ẩn đi để giữ nguyên nội dung.
     public class StepsForm : Form
     {
         public StepsForm(Panel content)
