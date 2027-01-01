@@ -67,6 +67,9 @@
     <Compile Include="Forms\AdminForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\AlgorithmCompareForm.Designer.cs">
+      <DependentUpon>AlgorithmCompareForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\AlgorithmCompareForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -75,6 +78,12 @@
     </Compile>
     <Compile Include="Forms\AuthForm.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\BarChartPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\CompareModelForm.Designer.cs">
+      <DependentUpon>CompareModelForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\CompareModelForm.cs">
       <SubType>Form</SubType>
