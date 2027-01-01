@@ -206,14 +206,16 @@ namespace BusMap_LTDT
         }
 
         private StepsForm stepsForm;
+        private ListBox lstSteps { get { return stepsForm.List; } }     // danh sách bước nằm trong cửa sổ StepsForm
         private Button btnSteps, btnRealMap;
 
         // Hai nút thêm: "Xem chi tiết cách đi" (mở cửa sổ riêng) và nút nhỏ tải bản đồ thật
         private void BuildExtraButtons()
         {
-            // Cửa sổ chi tiết cách đi: chuyển bảng pnlSteps ra khỏi tab Gợi ý xe
-            stepsForm = new StepsForm(pnlSteps);
-            pnlSteps.Height = 200;
+            // Cửa sổ "Chi tiết cách đi" là một form riêng (StepsForm), danh sách bước nằm trong đó
+            stepsForm = new StepsForm();
+            stepsForm.List.DrawItem += lstSteps_DrawItem;
+            stepsForm.CopyRequested += (sender, args) => CopyItinerary();
 
             btnSteps = new Button();
             btnSteps.Text = "📋 Xem chi tiết cách đi";
@@ -355,7 +357,6 @@ namespace BusMap_LTDT
         private void btnTabShortest_Click(object sender, EventArgs e) { SetMode(Mode.Shortest); }
         private void btnTabLines_Click(object sender, EventArgs e) { SetMode(Mode.Lines); }
 
-        private void lnkCopyBus_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) { CopyItinerary(); }
         private void lnkCopy_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) { CopyRoute(); }
 
         // Hộp tọa độ từng quận: dùng để ghi "(Q.5)" vào tên các trạm cùng tên ở bản đồ gộp
@@ -2307,6 +2308,7 @@ namespace BusMap_LTDT
         private void frmMain_Load(object sender, EventArgs e)
         {
             cboRides.SelectedIndex = 1;
+            cboAlgo.SelectedIndex = 0;
         }
 
         // Phóng bản đồ để thấy cả điểm đi và điểm đến

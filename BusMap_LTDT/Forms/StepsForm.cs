@@ -2,28 +2,25 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace BusMap_LTDT
+namespace BusMap_LTDT.Forms
 {
-    // Cửa sổ riêng hiển thị "Chi tiết cách đi". Bảng chi tiết (danh sách bước + nút Sao chép)
-    // vẫn do frmMain quản lý; form này chỉ là nơi chứa, đóng lại thì chỉ ẩn đi để giữ nguyên nội dung.
-    public class StepsForm : Form
+    // Cửa sổ riêng hiển thị "Chi tiết cách đi". Giao diện nằm trong StepsForm.Designer.cs.
+    // frmMain đổ các bước vào List và vẽ từng dòng; nút "Sao chép" báo lại qua sự kiện CopyRequested.
+    // Bấm X thì chỉ ẩn để giữ nguyên nội dung.
+    public partial class StepsForm : Form
     {
-        public StepsForm(Panel content)
-        {
-            Text = "Chi tiết cách đi";
-            AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9F);
-            StartPosition = FormStartPosition.Manual;
-            ShowInTaskbar = false;
-            MinimizeBox = false;
-            MaximizeBox = true;
-            Size = new Size(460, 560);
-            MinimumSize = new Size(360, 320);
-            BackColor = Color.FromArgb(248, 250, 252);
+        public event EventHandler CopyRequested;
 
-            content.Dock = DockStyle.Fill;
-            content.Visible = true;
-            Controls.Add(content);
+        public StepsForm()
+        {
+            InitializeComponent();
+        }
+
+        public ListBox List { get { return lstSteps; } }
+
+        private void lnkCopy_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            if (CopyRequested != null) CopyRequested(this, EventArgs.Empty);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

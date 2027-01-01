@@ -80,11 +80,6 @@ namespace BusMap_LTDT
             this.pnlSide = new System.Windows.Forms.Panel();
             this.pnlBus = new System.Windows.Forms.Panel();
             this.lstItins = new System.Windows.Forms.ListBox();
-            this.pnlSteps = new System.Windows.Forms.Panel();
-            this.lstSteps = new System.Windows.Forms.ListBox();
-            this.pnlStepsHeader = new System.Windows.Forms.Panel();
-            this.lblStepsTitle = new System.Windows.Forms.Label();
-            this.lnkCopyBus = new System.Windows.Forms.LinkLabel();
             this.lblItinMsg = new System.Windows.Forms.Label();
             this.pnlItinFilter = new System.Windows.Forms.Panel();
             this.lblSort = new System.Windows.Forms.Label();
@@ -145,8 +140,6 @@ namespace BusMap_LTDT
             this.flowTop.SuspendLayout();
             this.pnlSide.SuspendLayout();
             this.pnlBus.SuspendLayout();
-            this.pnlSteps.SuspendLayout();
-            this.pnlStepsHeader.SuspendLayout();
             this.pnlItinFilter.SuspendLayout();
             this.pnlShortest.SuspendLayout();
             this.pnlListTitle.SuspendLayout();
@@ -898,7 +891,6 @@ namespace BusMap_LTDT
             // 
             this.pnlBus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlBus.Controls.Add(this.lstItins);
-            this.pnlBus.Controls.Add(this.pnlSteps);
             this.pnlBus.Controls.Add(this.lblItinMsg);
             this.pnlBus.Controls.Add(this.pnlItinFilter);
             this.pnlBus.Controls.Add(this.lblDemoBus);
@@ -926,78 +918,6 @@ namespace BusMap_LTDT
             this.lstItins.TabIndex = 0;
             this.lstItins.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.lstItins_DrawItem);
             this.lstItins.SelectedIndexChanged += new System.EventHandler(this.lstItins_SelectedIndexChanged);
-            // 
-            // pnlSteps
-            // 
-            this.pnlSteps.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlSteps.Controls.Add(this.lstSteps);
-            this.pnlSteps.Controls.Add(this.pnlStepsHeader);
-            this.pnlSteps.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlSteps.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.pnlSteps.Location = new System.Drawing.Point(0, 220);
-            this.pnlSteps.Name = "pnlSteps";
-            this.pnlSteps.Size = new System.Drawing.Size(400, 200);
-            this.pnlSteps.TabIndex = 1;
-            // 
-            // lstSteps
-            // 
-            this.lstSteps.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.lstSteps.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lstSteps.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lstSteps.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
-            this.lstSteps.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lstSteps.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.lstSteps.FormattingEnabled = true;
-            this.lstSteps.IntegralHeight = false;
-            this.lstSteps.ItemHeight = 50;
-            this.lstSteps.Location = new System.Drawing.Point(0, 28);
-            this.lstSteps.Name = "lstSteps";
-            this.lstSteps.SelectionMode = System.Windows.Forms.SelectionMode.None;
-            this.lstSteps.Size = new System.Drawing.Size(400, 172);
-            this.lstSteps.TabIndex = 0;
-            this.lstSteps.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.lstSteps_DrawItem);
-            // 
-            // pnlStepsHeader
-            // 
-            this.pnlStepsHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlStepsHeader.Controls.Add(this.lblStepsTitle);
-            this.pnlStepsHeader.Controls.Add(this.lnkCopyBus);
-            this.pnlStepsHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlStepsHeader.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.pnlStepsHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlStepsHeader.Name = "pnlStepsHeader";
-            this.pnlStepsHeader.Size = new System.Drawing.Size(400, 28);
-            this.pnlStepsHeader.TabIndex = 1;
-            // 
-            // lblStepsTitle
-            // 
-            this.lblStepsTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblStepsTitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblStepsTitle.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblStepsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(34)))), ((int)(((byte)(58)))));
-            this.lblStepsTitle.Location = new System.Drawing.Point(0, 0);
-            this.lblStepsTitle.Name = "lblStepsTitle";
-            this.lblStepsTitle.Size = new System.Drawing.Size(322, 28);
-            this.lblStepsTitle.TabIndex = 1;
-            this.lblStepsTitle.Text = "  📋 CHI TIẾT CÁCH ĐI";
-            this.lblStepsTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lnkCopyBus
-            // 
-            this.lnkCopyBus.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
-            this.lnkCopyBus.BackColor = System.Drawing.Color.Transparent;
-            this.lnkCopyBus.Dock = System.Windows.Forms.DockStyle.Right;
-            this.lnkCopyBus.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lnkCopyBus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lnkCopyBus.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
-            this.lnkCopyBus.Location = new System.Drawing.Point(322, 0);
-            this.lnkCopyBus.Name = "lnkCopyBus";
-            this.lnkCopyBus.Size = new System.Drawing.Size(78, 28);
-            this.lnkCopyBus.TabIndex = 0;
-            this.lnkCopyBus.TabStop = true;
-            this.lnkCopyBus.Text = "Sao chép";
-            this.lnkCopyBus.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.lnkCopyBus.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkCopyBus_LinkClicked);
             // 
             // lblItinMsg
             // 
@@ -1787,8 +1707,6 @@ namespace BusMap_LTDT
             this.flowTop.PerformLayout();
             this.pnlSide.ResumeLayout(false);
             this.pnlBus.ResumeLayout(false);
-            this.pnlSteps.ResumeLayout(false);
-            this.pnlStepsHeader.ResumeLayout(false);
             this.pnlItinFilter.ResumeLayout(false);
             this.pnlItinFilter.PerformLayout();
             this.pnlShortest.ResumeLayout(false);
@@ -1887,11 +1805,6 @@ namespace BusMap_LTDT
 
         private System.Windows.Forms.Panel pnlBus;
         private System.Windows.Forms.ListBox lstItins;
-        private System.Windows.Forms.Panel pnlSteps;
-        private System.Windows.Forms.ListBox lstSteps;
-        private System.Windows.Forms.Panel pnlStepsHeader;
-        private System.Windows.Forms.Label lblStepsTitle;
-        private System.Windows.Forms.LinkLabel lnkCopyBus;
         private System.Windows.Forms.Label lblItinMsg;
         private System.Windows.Forms.Panel pnlItinFilter;
         private System.Windows.Forms.Label lblSort;
