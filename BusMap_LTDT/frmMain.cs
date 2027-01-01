@@ -129,7 +129,7 @@ namespace BusMap_LTDT
             MakeRound(lblA); MakeRound(lblB);
 
             // Bản demo học thuật: mở thẳng vào chế độ quản lý, không cần tài khoản.
-            adminLoggedIn = true;
+            adminLoggedIn = false;          // vào QUẢN LÝ TUYẾN / TRẠM phải đăng nhập (admin / admin123 nếu chưa đổi mật khẩu)
             btnAdmin.Visible = false;
             btnAdmin.Text = "Quản lý tuyến / trạm";
             chkDemo.Visible = false;
@@ -1629,7 +1629,21 @@ namespace BusMap_LTDT
                 adminForm.Activate();
                 return;
             }
+            // Yêu cầu đăng nhập quản trị trước khi mở màn hình quản lý tuyến / trạm
+            if (!adminLoggedIn)
+            {
+                using (var login = new LoginForm(DataRoot))
+                {
+                    if (login.ShowDialog(this) != DialogResult.OK)
+                    {
+                        lblInfo.Text = "Chưa đăng nhập quản trị nên không mở được phần quản lý tuyến / trạm.";
+                        return;
+                    }
+                }
+                adminLoggedIn = true;
+            }
             adminForm = new AdminForm(this);
+            adminForm.FormClosed += (s2, e2) => { adminLoggedIn = false; };     // đóng màn hình quản lý là đăng xuất
             adminForm.Show(this);
         }
 

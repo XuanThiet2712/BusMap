@@ -348,7 +348,7 @@ namespace BusMap_LTDT
             this.mnuAdmin.Margin = new System.Windows.Forms.Padding(3, 0, 10, 0);
             this.mnuAdmin.Name = "mnuAdmin";
             this.mnuAdmin.Size = new System.Drawing.Size(186, 24);
-            this.mnuAdmin.Text = "QUẢN LÝ TUYẾN / TRẠM";
+            this.mnuAdmin.Text = "🔒 QUẢN LÝ TUYẾN / TRẠM";
             this.mnuAdmin.Click += new System.EventHandler(this.mnuAdmin_Click);
             // 
             // mnuShortest
