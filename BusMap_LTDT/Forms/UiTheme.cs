@@ -44,6 +44,7 @@ namespace BusMap_LTDT.Forms
             foreach (Control c in parent.Controls)
             {
                 if (c is Form) continue;
+                if (c.Tag is string && (string)c.Tag == "keep") continue;   // giữ nguyên kiểu đã thiết kế (nhãn A/B)
                 c.Font = BodyFont;
                 if (c is Panel)
                 {

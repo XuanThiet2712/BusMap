@@ -52,9 +52,11 @@
     </Compile>
     <Compile Include="frmMain.Sim.cs">
       <DependentUpon>frmMain.cs</DependentUpon>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmMain.Table.cs">
       <DependentUpon>frmMain.cs</DependentUpon>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmMain.cs">
       <SubType>Form</SubType>

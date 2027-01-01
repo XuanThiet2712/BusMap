@@ -123,9 +123,10 @@ namespace BusMap_LTDT
         public frmMain()
         {
             InitializeComponent();
-            Shown += (sender, args) => UiTheme.Apply(this);      // áp dụng hệ thống giao diện dùng chung
+            Shown += (sender, args) => { UiTheme.Apply(this); RestoreComboText(); };      // áp dụng hệ thống giao diện dùng chung
             Resize += frmMain_ResponsiveLayout;
             BuildExtraButtons();
+            MakeRound(lblA); MakeRound(lblB);
 
             // Bản demo học thuật: mở thẳng vào chế độ quản lý, không cần tài khoản.
             adminLoggedIn = true;
@@ -139,7 +140,6 @@ namespace BusMap_LTDT
             btnReload.Visible = false;
             btnPoiFilter.Visible = false;
             Text = "BUS MAP - Mô phỏng và tìm đường xe buýt";
-            BuildDemoMenu();
 
             InitMap();
             foreach (Area a in Areas) cboArea.Items.Add(a);
@@ -151,52 +151,21 @@ namespace BusMap_LTDT
         }
 
 
-        // Thanh menu ngắn gọn dành riêng cho buổi trình bày đồ án.
-        private void BuildDemoMenu()
+        // Thanh menu (dựng sẵn trong frmMain.Designer.cs) dành riêng cho buổi trình bày đồ án.
+        private void mnuOverview_Click(object sender, EventArgs e) { SetMode(Mode.Bus); }
+        private void mnuAdmin_Click(object sender, EventArgs e) { btnAdmin_Click(this, EventArgs.Empty); }
+        private void mnuShortest_Click(object sender, EventArgs e) { SetMode(Mode.Shortest); }
+        private void mnuLines_Click(object sender, EventArgs e) { SetMode(Mode.Lines); }
+        private void mnuCompare_Click(object sender, EventArgs e) { btnCompare_Click(this, EventArgs.Empty); }
+        private void mnuSim_Click(object sender, EventArgs e) { btnSim_Click(this, EventArgs.Empty); }
+        private void mnuHelp_Click(object sender, EventArgs e)
         {
-            pnlTop.Height = 96;
-            flowTop.Dock = DockStyle.Bottom;
-            flowTop.Height = 54;
-            flowTop.Padding = new Padding(14, 7, 12, 0);
-
-            var menu = new MenuStrip();
-            menu.BackColor = Color.FromArgb(30, 41, 59);
-            menu.ForeColor = Color.White;
-            menu.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            menu.RenderMode = ToolStripRenderMode.System;
-            menu.Dock = DockStyle.Top;
-            menu.Padding = new Padding(12, 4, 0, 4);
-
-            ToolStripMenuItem Add(string title, Action action)
-            {
-                var item = new ToolStripMenuItem(title);
-                item.Click += (s, e) => action();
-                menu.Items.Add(item);
-                return item;
-            }
-
-            Add("TỔNG QUAN", () => SetMode(Mode.Bus));
-            Add("QUẢN LÝ TUYẾN / TRẠM", () => btnAdmin_Click(this, EventArgs.Empty));
-            Add("TÌM ĐƯỜNG NGẮN NHẤT", () => SetMode(Mode.Shortest));
-            Add("DANH SÁCH TUYẾN", () => SetMode(Mode.Lines));
-            Add("SO SÁNH THUẬT TOÁN", () => btnCompare_Click(this, EventArgs.Empty));
-            Add("MÔ PHỎNG XE", () => btnSim_Click(this, EventArgs.Empty));
-            Add("HƯỚNG DẪN", () => MessageBox.Show(this,
+            MessageBox.Show(this,
                 "1. Chọn khu vực bản đồ ở thanh công cụ.\n" +
                 "2. Mở QUẢN LÝ TUYẾN / TRẠM để thêm trạm hoặc tạo tuyến.\n" +
                 "3. Khi tạo tuyến, click lần lượt các trạm trên bản đồ; nhấn Esc để kết thúc.\n" +
                 "4. Chọn điểm đi và điểm đến để tìm đường, sau đó so sánh Dijkstra và A*.",
-                "Hướng dẫn demo", MessageBoxButtons.OK, MessageBoxIcon.Information));
-
-            menu.ShowItemToolTips = true;
-            foreach (ToolStripItem item in menu.Items)
-            {
-                item.ForeColor = Color.White;
-                item.BackColor = Color.FromArgb(30, 41, 59);
-                item.Margin = new Padding(3, 0, 10, 0);
-            }
-            pnlTop.Controls.Add(menu);
-            pnlTop.Controls.SetChildIndex(menu, 0);
+                "Hướng dẫn demo", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         // Co giãn vùng thông tin để bản đồ luôn giữ vai trò trung tâm.
@@ -216,6 +185,26 @@ namespace BusMap_LTDT
             if (pnlPlan != null) pnlPlan.Height = width < 1200 ? 184 : 192;
         }
 
+        // Sau khi đổi kiểu hiển thị (UiTheme), một số ô chọn mất chữ đang chọn: gán lại để hiện đúng
+        private void RestoreComboText()
+        {
+            foreach (ComboBox cb in new[] { cboAlgo, cboRides, cboWalkLimit })
+            {
+                int i = cb.SelectedIndex;
+                if (i < 0) continue;
+                try { cb.SelectedIndex = -1; cb.SelectedIndex = i; } catch { }
+                cb.Invalidate();
+            }
+        }
+
+        // Bo tròn nhãn A / B thành hình tròn
+        private static void MakeRound(Label l)
+        {
+            var gp = new System.Drawing.Drawing2D.GraphicsPath();
+            gp.AddEllipse(0, 0, l.Width - 1, l.Height - 1);
+            l.Region = new Region(gp);
+        }
+
         private StepsForm stepsForm;
         private Button btnSteps, btnRealMap;
 
@@ -227,7 +216,7 @@ namespace BusMap_LTDT
             pnlSteps.Height = 200;
 
             btnSteps = new Button();
-            btnSteps.Text = "Xem chi tiết cách đi";
+            btnSteps.Text = "📋 Xem chi tiết cách đi";
             btnSteps.Dock = DockStyle.Bottom;
             btnSteps.Height = 34;
             btnSteps.FlatStyle = FlatStyle.Flat;
