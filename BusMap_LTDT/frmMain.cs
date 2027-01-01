@@ -2285,6 +2285,16 @@ namespace BusMap_LTDT
                                                       (maxLng - minLng) + 2 * padLng, (maxLat - minLat) + 2 * padLat));
         }
 
+        private void mapCanvas_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void frmMain_Load(object sender, EventArgs e)
+        {
+            cboRides.SelectedIndex = 1;
+        }
+
         // Phóng bản đồ để thấy cả điểm đi và điểm đến
         private void FitToEndpoints()
         {

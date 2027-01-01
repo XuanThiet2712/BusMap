@@ -53,11 +53,11 @@ BusMap_LTDT/
 
 | STT | Thành viên | Phần phụ trách |
 |---|---|---|
-| 1 | TV1 (nhóm trưởng) | Khởi tạo dự án, cấu hình, tích hợp, release |
-| 2 | TV2 | _(điền)_ |
-| 3 | TV3 | _(điền)_ |
-| 4 | TV4 | _(điền)_ |
-| 5 | TV5 | _(điền)_ |
+| 1 | Nguyễn Xuân Thiết | Khởi tạo dự án, cấu hình, tích hợp, release |
+| 2 | Trần Hoàng Anh Khoa |Đồ thị, Dijkstra, A*, dữ liệu demo |
+| 3 | Lê Trần Anh Khoa | Vẽ bản đồ, dữ liệu TP.HCM, định vị, địa điểm |
+| 4 | Nguyễn Thái Kha | Tuyến xe, gợi ý tuyến, quản trị |
+| 5 | Lê Minh Tài | Bảng chạy từng bước, mô phỏng, so sánh |
 
 ## Quy trình Git
 

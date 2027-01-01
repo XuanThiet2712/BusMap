@@ -36,13 +36,13 @@ namespace BusMap_LTDT.Forms
             grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
             grid.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            grid.ColumnHeadersHeight = 34;
+            grid.ColumnHeadersHeight = 38;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             grid.DefaultCellStyle.Font = new Font("Segoe UI", 10f);
             grid.DefaultCellStyle.SelectionBackColor = grid.DefaultCellStyle.BackColor;
             grid.DefaultCellStyle.SelectionForeColor = grid.DefaultCellStyle.ForeColor;
-            grid.RowTemplate.Height = 30;
+            grid.RowTemplate.Height = 32;
             grid.GridColor = Color.FromArgb(226, 232, 240);
 
             loading = true;
@@ -78,7 +78,7 @@ namespace BusMap_LTDT.Forms
             if (model.Error != null)
             {
                 loading = false;
-                lblTableExplain.Text = model.Error;
+                SetExplain(model.Error);
                 lblTableStep.Text = "Bước 0 / 0";
                 trkTable.Enabled = false;
                 return;
@@ -96,6 +96,35 @@ namespace BusMap_LTDT.Forms
             Build();
         }
 
+        // Lời giải thích: ô có thanh cuộn nên đọc được đủ; đổi xuống dòng cho hợp với TextBox
+        private void SetExplain(string text)
+        {
+            txtTableExplain.Text = (text ?? "").Replace("\r\n", "\n").Replace("\n", "\r\n");
+            txtTableExplain.SelectionStart = 0;
+            txtTableExplain.ScrollToCaret();
+        }
+
+        // Danh sách đỉnh: dòng kẻ xen kẽ cho dễ nhìn, số đỉnh đậm còn tên đỉnh thường
+        private void lstTableNodes_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            bool odd = e.Index % 2 == 1;
+            using (var back = new SolidBrush(odd ? Color.FromArgb(241, 245, 249) : Color.FromArgb(248, 250, 252)))
+                e.Graphics.FillRectangle(back, e.Bounds);
+            string text = Convert.ToString(lstTableNodes.Items[e.Index]);
+            string num = text, name = "";
+            int sp = text.IndexOf(' ');
+            if (sp > 0) { num = text.Substring(0, sp); name = text.Substring(sp + 1); }
+            using (var bold = new Font("Segoe UI", 9.5f, FontStyle.Bold))
+            using (var ink = new SolidBrush(Color.FromArgb(30, 41, 59)))
+            using (var muted = new SolidBrush(Color.FromArgb(71, 85, 105)))
+            {
+                var fmt = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+                e.Graphics.DrawString(num, bold, ink, new RectangleF(e.Bounds.X + 10, e.Bounds.Y, 34, e.Bounds.Height), fmt);
+                e.Graphics.DrawString(name, e.Font, muted, new RectangleF(e.Bounds.X + 46, e.Bounds.Y, e.Bounds.Width - 50, e.Bounds.Height), fmt);
+            }
+        }
+
         private void btnTableBuild_Click(object sender, EventArgs e) { Build(); }
 
         private void Build()
@@ -103,7 +132,7 @@ namespace BusMap_LTDT.Forms
             if (loading || model == null || model.Error != null) return;
             int src = cboTableSrc.SelectedIndex, dst = cboTableDst.SelectedIndex;
             if (src < 0 || dst < 0) return;
-            if (src == dst) { lblTableExplain.Text = "Điểm xuất phát và đích đang trùng nhau. Hãy chọn hai đỉnh khác nhau."; return; }
+            if (src == dst) { SetExplain("Điểm xuất phát và đích đang trùng nhau. Hãy chọn hai đỉnh khác nhau."); return; }
 
             aStar = cboTableAlgo.SelectedIndex == 1;
             if (aStar && model.H == null)
@@ -121,10 +150,10 @@ namespace BusMap_LTDT.Forms
                 : "Ô = (khoảng cách ngắn nhất hiện biết, đỉnh đứng trước).  Xanh đậm = đỉnh nhỏ nhất, được chốt tiếp.  Vàng = vừa cập nhật.  \"–\" = đã chốt.  Bản đồ: chấm cam = đã chốt, chấm xanh = đang xét.";
 
             grid.Columns.Clear();
-            grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Bước", Width = 56, SortMode = DataGridViewColumnSortMode.NotSortable });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Bước", Width = 64, Frozen = true, SortMode = DataGridViewColumnSortMode.NotSortable });
             for (int i = 0; i < model.Labels.Count; i++)
             {
-                var c = new DataGridViewTextBoxColumn { HeaderText = i.ToString(), Width = 90, SortMode = DataGridViewColumnSortMode.NotSortable, ToolTipText = model.Labels[i] };
+                var c = new DataGridViewTextBoxColumn { HeaderText = i.ToString(), Width = 96, SortMode = DataGridViewColumnSortMode.NotSortable, ToolTipText = model.Labels[i] };
                 if (i == src) c.HeaderCell.Style.BackColor = Color.FromArgb(22, 163, 74);
                 else if (i == dst) c.HeaderCell.Style.BackColor = Color.FromArgb(220, 38, 38);
                 grid.Columns.Add(c);
@@ -193,7 +222,7 @@ namespace BusMap_LTDT.Forms
             if (grid.Rows.Count > 0) grid.FirstDisplayedScrollingRowIndex = grid.Rows.Count - 1;
 
             lblTableStep.Text = (aStar ? "A*" : "Dijkstra") + "  ·  Bước " + step + " / " + (result.Rows.Count - 1) + "      (đơn vị trọng số: " + model.UnitName + ")";
-            lblTableExplain.Text = result.Rows[step].Explain;
+            SetExplain(result.Rows[step].Explain);
 
             // báo cho bản đồ: những đỉnh đã chốt + đỉnh đang xét (+ đường chim bay h tới đích nếu là A*)
             TableRow cur = result.Rows[step];

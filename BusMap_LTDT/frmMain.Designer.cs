@@ -34,7 +34,6 @@ namespace BusMap_LTDT
             this.driverTimer = new System.Windows.Forms.Timer(this.components);
             this.progressTimer = new System.Windows.Forms.Timer(this.components);
             this.pnlProgress = new System.Windows.Forms.Panel();
-            this.pbLoad = new BusMap_LTDT.Forms.PercentBar();
             this.lblProgress = new System.Windows.Forms.Label();
             this.chkDemo = new System.Windows.Forms.CheckBox();
             this.btnTable = new System.Windows.Forms.Button();
@@ -137,6 +136,7 @@ namespace BusMap_LTDT
             this.btnZoomIn = new System.Windows.Forms.Button();
             this.btnZoomOut = new System.Windows.Forms.Button();
             this.mapCanvas = new BusMap_LTDT.Mapping.MapCanvas();
+            this.pbLoad = new BusMap_LTDT.Forms.PercentBar();
             this.pnlProgress.SuspendLayout();
             this.menuMain.SuspendLayout();
             this.pnlHiddenTools.SuspendLayout();
@@ -194,14 +194,6 @@ namespace BusMap_LTDT
             this.pnlProgress.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
             this.pnlProgress.Size = new System.Drawing.Size(1366, 30);
             this.pnlProgress.TabIndex = 4;
-            // 
-            // pbLoad
-            // 
-            this.pbLoad.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pbLoad.Location = new System.Drawing.Point(12, 4);
-            this.pbLoad.Name = "pbLoad";
-            this.pbLoad.Size = new System.Drawing.Size(922, 22);
-            this.pbLoad.TabIndex = 0;
             // 
             // lblProgress
             // 
@@ -1751,7 +1743,16 @@ namespace BusMap_LTDT
             this.mapCanvas.Size = new System.Drawing.Size(966, 612);
             this.mapCanvas.TabIndex = 2;
             this.mapCanvas.Zoom = 0D;
+            this.mapCanvas.Load += new System.EventHandler(this.mapCanvas_Load);
             this.mapCanvas.MouseClick += new System.Windows.Forms.MouseEventHandler(this.MapCanvas_MouseClick);
+            // 
+            // pbLoad
+            // 
+            this.pbLoad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbLoad.Location = new System.Drawing.Point(12, 4);
+            this.pbLoad.Name = "pbLoad";
+            this.pbLoad.Size = new System.Drawing.Size(922, 22);
+            this.pbLoad.TabIndex = 0;
             // 
             // frmMain
             // 
@@ -1771,6 +1772,7 @@ namespace BusMap_LTDT
             this.Name = "frmMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "BUS MAP - Mô phỏng và tìm đường xe buýt";
+            this.Load += new System.EventHandler(this.frmMain_Load);
             this.Shown += new System.EventHandler(this.frmMain_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.frmMain_KeyDown);
             this.pnlProgress.ResumeLayout(false);
