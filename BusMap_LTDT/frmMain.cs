@@ -158,14 +158,40 @@ namespace BusMap_LTDT
         private void mnuLines_Click(object sender, EventArgs e) { SetMode(Mode.Lines); }
         private void mnuCompare_Click(object sender, EventArgs e) { btnCompare_Click(this, EventArgs.Empty); }
         private void mnuSim_Click(object sender, EventArgs e) { btnSim_Click(this, EventArgs.Empty); }
+        // Trình thiết kế (Designer) của bạn có gắn sự kiện Click cho lblInfo; để trống nếu chưa cần xử lý gì.
+        private void lblInfo_Click(object sender, EventArgs e)
+        {
+        }
+
         private void mnuHelp_Click(object sender, EventArgs e)
         {
             MessageBox.Show(this,
-                "1. Chọn khu vực bản đồ ở thanh công cụ.\n" +
-                "2. Mở QUẢN LÝ TUYẾN / TRẠM để thêm trạm hoặc tạo tuyến.\n" +
-                "3. Khi tạo tuyến, click lần lượt các trạm trên bản đồ; nhấn Esc để kết thúc.\n" +
-                "4. Chọn điểm đi và điểm đến để tìm đường, sau đó so sánh Dijkstra và A*.",
-                "Hướng dẫn demo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "A. BẮT ĐẦU NHANH\n" +
+                "1. Chọn khu vực bản đồ ở thanh công cụ (mặc định là mô hình DEMO, không cần Internet).\n" +
+                "2. Bấm vào một trạm trên bản đồ để chọn điểm đi (A), bấm trạm khác để chọn điểm đến (B).\n" +
+                "3. Bấm \"Tìm đường\" để xem các phương án; bấm từng phương án để xem trên bản đồ.\n\n" +
+                "B. TÌM ĐƯỜNG NGẮN NHẤT\n" +
+                "- Menu TÌM ĐƯỜNG NGẮN NHẤT: chọn Dijkstra hoặc A*, cả hai cho cùng độ dài ngắn nhất nhưng A* xét ít giao lộ hơn.\n" +
+                "- Bật ● Đỉnh, ⚖ Trọng số, ➜ Hướng đi để thấy số giao lộ, độ dài từng đoạn và đường một chiều.\n" +
+                "- Nút ▦ Bảng Dijkstra: xem thuật toán chạy từng bước (◀ ▶ Tới ▶ ⏭), có thể sao chép hoặc lưu bảng.\n\n" +
+                "C. GỢI Ý XE BUÝT\n" +
+                "- Chọn \"Tối đa N chuyến\" (mặc định 2), giới hạn đi bộ và tick 🚶 Cho phép đi bộ nếu cần.\n" +
+                "- Sắp xếp theo: Nhanh nhất, Ít đổi, Rẻ nhất, Ít đi bộ.\n" +
+                "- Nút 📋 Chi tiết cách đi: xem từng bước (đi bộ, lên tuyến nào, xuống đâu) và sao chép.\n" +
+                "- Nút ⇅ đổi chỗ A và B; nút ✖ xóa lựa chọn; nút 📍 lấy vị trí của tôi.\n\n" +
+                "D. SO SÁNH VÀ MÔ PHỎNG\n" +
+                "- Menu SO SÁNH THUẬT TOÁN: biểu đồ so sánh Dijkstra và A*.\n" +
+                "- Menu MÔ PHỎNG XE: cho xe chạy thử; bật chế độ chặn đường rồi bấm vào đoạn đường để chặn hoặc mở lại.\n" +
+                "- Chặn ngẫu nhiên 5 đoạn hoặc Mở tất cả đường để thử tình huống tắc đường.\n\n" +
+                "E. QUẢN LÝ TUYẾN / TRẠM (quản trị viên)\n" +
+                "- Đăng nhập: admin / admin123 (quên mật khẩu: xóa Data/admin.cfg).\n" +
+                "- Thêm hoặc sửa trạm; thêm tuyến bằng cách bấm lần lượt các trạm trên bản đồ, nhấn Esc để kết thúc.\n" +
+                "- Bấm \"Lưu và áp dụng thay đổi\" để cập nhật bản đồ.\n\n" +
+                "F. MẸO\n" +
+                "- Nút ⬇ Bản đồ thật tải dữ liệu TP.HCM (cần Internet).\n" +
+                "- Mô hình DEMO có 9 đoạn một chiều: Bệnh Viện → Trường Học khoảng 1203 m, chiều ngược lại khoảng 2093 m.\n" +
+                "- Bản đồ nền trống do mất mạng vẫn tìm đường được bình thường.",
+                "Hướng dẫn sử dụng", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         // Co giãn vùng thông tin để bản đồ luôn giữ vai trò trung tâm.
@@ -2308,13 +2334,8 @@ namespace BusMap_LTDT
         private void frmMain_Load(object sender, EventArgs e)
         {
             cboRides.SelectedIndex = 1;
+            cboWalkLimit.SelectedIndex = 1;
             cboAlgo.SelectedIndex = 0;
-            cboWalkLimit.SelectedIndex = 0;
-        }
-
-        private void lblInfo_Click(object sender, EventArgs e)
-        {
-
         }
 
         // Phóng bản đồ để thấy cả điểm đi và điểm đến
