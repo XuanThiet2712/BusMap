@@ -34,6 +34,7 @@ namespace BusMap_LTDT
             this.driverTimer = new System.Windows.Forms.Timer(this.components);
             this.progressTimer = new System.Windows.Forms.Timer(this.components);
             this.pnlProgress = new System.Windows.Forms.Panel();
+            this.pbLoad = new BusMap_LTDT.Forms.PercentBar();
             this.lblProgress = new System.Windows.Forms.Label();
             this.chkDemo = new System.Windows.Forms.CheckBox();
             this.btnTable = new System.Windows.Forms.Button();
@@ -131,7 +132,6 @@ namespace BusMap_LTDT
             this.btnZoomIn = new System.Windows.Forms.Button();
             this.btnZoomOut = new System.Windows.Forms.Button();
             this.mapCanvas = new BusMap_LTDT.Mapping.MapCanvas();
-            this.pbLoad = new BusMap_LTDT.Forms.PercentBar();
             this.pnlProgress.SuspendLayout();
             this.menuMain.SuspendLayout();
             this.pnlHiddenTools.SuspendLayout();
@@ -187,6 +187,14 @@ namespace BusMap_LTDT
             this.pnlProgress.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
             this.pnlProgress.Size = new System.Drawing.Size(1366, 30);
             this.pnlProgress.TabIndex = 4;
+            // 
+            // pbLoad
+            // 
+            this.pbLoad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbLoad.Location = new System.Drawing.Point(12, 4);
+            this.pbLoad.Name = "pbLoad";
+            this.pbLoad.Size = new System.Drawing.Size(922, 22);
+            this.pbLoad.TabIndex = 0;
             // 
             // lblProgress
             // 
@@ -340,7 +348,7 @@ namespace BusMap_LTDT
             this.mnuAdmin.ForeColor = System.Drawing.Color.White;
             this.mnuAdmin.Margin = new System.Windows.Forms.Padding(3, 0, 10, 0);
             this.mnuAdmin.Name = "mnuAdmin";
-            this.mnuAdmin.Size = new System.Drawing.Size(186, 24);
+            this.mnuAdmin.Size = new System.Drawing.Size(211, 24);
             this.mnuAdmin.Text = "🔒 QUẢN LÝ TUYẾN / TRẠM";
             this.mnuAdmin.Click += new System.EventHandler(this.mnuAdmin_Click);
             // 
@@ -871,6 +879,7 @@ namespace BusMap_LTDT
             this.lblInfo.TabIndex = 2;
             this.lblInfo.Text = "Đang khởi động...";
             this.lblInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblInfo.Click += new System.EventHandler(this.lblInfo_Click);
             // 
             // pnlSide
             // 
@@ -914,7 +923,7 @@ namespace BusMap_LTDT
             this.lstItins.ItemHeight = 204;
             this.lstItins.Location = new System.Drawing.Point(0, 166);
             this.lstItins.Name = "lstItins";
-            this.lstItins.Size = new System.Drawing.Size(400, 54);
+            this.lstItins.Size = new System.Drawing.Size(400, 254);
             this.lstItins.TabIndex = 0;
             this.lstItins.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.lstItins_DrawItem);
             this.lstItins.SelectedIndexChanged += new System.EventHandler(this.lstItins_SelectedIndexChanged);
@@ -1665,14 +1674,6 @@ namespace BusMap_LTDT
             this.mapCanvas.Zoom = 0D;
             this.mapCanvas.Load += new System.EventHandler(this.mapCanvas_Load);
             this.mapCanvas.MouseClick += new System.Windows.Forms.MouseEventHandler(this.MapCanvas_MouseClick);
-            // 
-            // pbLoad
-            // 
-            this.pbLoad.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pbLoad.Location = new System.Drawing.Point(12, 4);
-            this.pbLoad.Name = "pbLoad";
-            this.pbLoad.Size = new System.Drawing.Size(922, 22);
-            this.pbLoad.TabIndex = 0;
             // 
             // frmMain
             // 

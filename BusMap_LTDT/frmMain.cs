@@ -2309,6 +2309,12 @@ namespace BusMap_LTDT
         {
             cboRides.SelectedIndex = 1;
             cboAlgo.SelectedIndex = 0;
+            cboWalkLimit.SelectedIndex = 0;
+        }
+
+        private void lblInfo_Click(object sender, EventArgs e)
+        {
+
         }
 
         // Phóng bản đồ để thấy cả điểm đi và điểm đến
